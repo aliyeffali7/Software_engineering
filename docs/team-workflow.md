@@ -42,12 +42,11 @@ Hər üzv öz sahəsinin kodunu, testlərini və sənədini müdafiədə izah ed
 
 | Üzv | Sahə | Fayllar | Müdafiədə izah edir |
 |---|---|---|---|
-| Üzv 1 | Anbar və FIFO | `warehouse/rules.py`, `warehouse/services.py`, `tests/unit/test_warehouse_rules.py` | R1, R2, R3, R6, R7, ADR-003 |
-| Üzv 2 | Sifarişlər və rollar | `orders/*`, `accounts/*`, `tests/unit/test_order_rules.py` | R4, R5, R8, US-5…US-9 |
-| Üzv 3 | Paralellik, baza, infra | `test_concurrency.py`, `docker-compose.yml`, `Dockerfile`-lar, `.github/workflows/ci.yml` | S9, ADR-002, ADR-004, CI |
-| Üzv 4 | Frontend və sənədlər | `frontend/src/*`, `docs/*`, təqdimat | US-10, C4, demo |
+| Alızadə Alı | Anbar və FIFO | `warehouse/rules.py`, `warehouse/services.py`, `tests/unit/test_warehouse_rules.py` | R1, R2, R3, R6, R7, ADR-003 |
+| Əliyev Raul | Sifarişlər, rollar və frontend | `orders/*`, `accounts/*`, `frontend/src/*`, `tests/unit/test_order_rules.py` | R4, R5, R8, US-5…US-10, demo |
+| Quliyev Şahin | Paralellik, baza, infra | `test_concurrency.py`, `docker-compose.yml`, `Dockerfile`-lar, `.github/workflows/ci.yml` | S9, ADR-001, ADR-002, ADR-004, CI, C4 |
 
-Komanda 3 nəfərdirsə, Üzv 4-ün işi Üzv 2 və Üzv 3 arasında bölünür.
+Kim hansı slaydı danışır: [`cixis-metni.md`](cixis-metni.md).
 
 ## 5. Növbəti işlər üçün nümunə issue-lar
 

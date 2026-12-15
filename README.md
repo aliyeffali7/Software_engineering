@@ -10,9 +10,10 @@ Kiçik avtoservis üçün veb sistem: **müştərilər**, **anbar (FIFO partiyal
 | [`docs/adr/`](docs/adr) | ADR-001 modul monolit · ADR-002 texnologiya · ADR-003 FIFO + ledger · ADR-004 paralellik |
 | [`docs/c4.md`](docs/c4.md) | C4 diaqramları (kontekst, konteynerlər, komponentlər) + əsas axının ardıcıllıq diaqramı |
 | [`docs/team-workflow.md`](docs/team-workflow.md) | Branch, PR, kod icmalı qaydaları və iş bölgüsü |
+| [`docs/cixis-metni.md`](docs/cixis-metni.md) | Çıxış mətni və komanda bölgüsü (PDF: `docs/Servo_Lite_Cixis_Metni.pdf`) |
 | [`docs/defense-guide.md`](docs/defense-guide.md) | Müdafiə üçün demo ssenarisi və gözlənilən suallar |
 | [`docs/Servo_Lite_Senedler.pdf`](docs/Servo_Lite_Senedler.pdf) | Bütün sənədlər bir PDF-də |
-| [`docs/Servo_Lite_Teqdimat.pptx`](docs/Servo_Lite_Teqdimat.pptx) | Təqdimat |
+| [`docs/Servo_Lite_Teqdimat.pptx`](docs/Servo_Lite_Teqdimat.pptx) | Təqdimat (PDF: `docs/Servo_Lite_Teqdimat.pdf`) |
 
 ## Stek
 
