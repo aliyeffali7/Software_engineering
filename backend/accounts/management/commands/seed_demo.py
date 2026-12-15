@@ -1,6 +1,8 @@
 """Demo data so the app is usable right after `docker compose up`.
 
 Runs only on an empty database, so it is safe to call on every start.
+First six months of invented history (core.demo_history), then the small fixed
+set of records that docs/defense-guide.md walks through.
 """
 
 from decimal import Decimal
@@ -9,6 +11,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from accounts.models import User
+from core.demo_history import History
 from customers.models import Customer
 from orders import services as orders
 from warehouse import services as warehouse
@@ -19,6 +22,11 @@ D = Decimal
 
 class Command(BaseCommand):
     help = "Boş bazaya demo məlumatlar yazır (rəhbər, ustalar, məhsullar, alışlar, sifarişlər)."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--no-history", action="store_true", help="6 aylıq tarixçəni yaratma (sürətli)."
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -32,9 +40,19 @@ class Command(BaseCommand):
         rashad = User.objects.create_user(
             "rashad@servo.az", "usta12345", first_name="Rəşad", last_name="Usta"
         )
-        User.objects.create_user(
+        aynur = User.objects.create_user(
             "aynur@servo.az", "usta12345", first_name="Aynur", last_name="Usta"
         )
+        elvin = User.objects.create_user(
+            "elvin@servo.az", "usta12345", first_name="Elvin", last_name="Usta"
+        )
+
+        if not options["no_history"]:
+            History(
+                admin,
+                [rashad, aynur, elvin],
+                reserved_phones={"+994501234567", "+994707654321"},
+            ).run()
 
         auto = Supplier.objects.create(name="AutoParts MMC", phone="+994501112233")
         oil = Supplier.objects.create(name="Yağ Mərkəzi", phone="+994552223344")

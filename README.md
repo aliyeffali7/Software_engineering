@@ -33,12 +33,13 @@ docker compose up --build
 | API sənədləri (Swagger) | http://localhost:8000/docs |
 | Sağlamlıq yoxlaması | `GET http://localhost:8000/health` |
 
-İlk işə salmada demo məlumat yazılır:
+İlk işə salmada demo məlumat yazılır: son 6 ayın uydurma tarixçəsi (70+ müştəri, ~300 sifariş, qaimələr, borclar, qaytarmalar). Bütün adlar və nömrələr uydurmadır. Sürətli və kiçik baza üçün: `python manage.py seed_demo --no-history`.
 
 | Rol | E-poçt | Şifrə |
 |---|---|---|
 | Rəhbər | `admin@servo.az` | `admin12345` |
 | Usta | `rashad@servo.az` | `usta12345` |
+| Usta | `aynur@servo.az`, `elvin@servo.az` | `usta12345` |
 
 ### Docker-siz (lokal)
 
@@ -66,7 +67,7 @@ npm run dev        # /api sorğuları avtomatik localhost:8000-ə gedir
 cd backend
 pytest tests/unit                 # bazasız, saf qayda testləri (millisaniyələr)
 pytest                            # hamısı: unit + inteqrasiya + S9 paralellik (PostgreSQL lazımdır)
-pytest --cov                      # örtük hesabatı (~93%)
+pytest --cov                      # örtük hesabatı (~94%)
 
 cd frontend
 npm test                          # Vitest
@@ -78,9 +79,9 @@ docker compose run --rm backend pytest
 
 | | Say |
 |---|---|
-| Backend testləri | 67 (40 unit + 27 inteqrasiya, o cümlədən 2 paralellik testi) |
+| Backend testləri | 68 (40 unit + 28 inteqrasiya, o cümlədən 2 paralellik testi) |
 | Frontend testləri | 11 |
-| Backend örtüyü | ~93% (CI-da minimum 85%) |
+| Backend örtüyü | ~94% (CI-da minimum 85%) |
 
 ## Kodun keyfiyyəti
 

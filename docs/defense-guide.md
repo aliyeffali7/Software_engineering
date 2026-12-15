@@ -4,11 +4,13 @@
 
 Hazırlıq: `docker compose down -v && docker compose up --build` (təmiz demo məlumatlar). Brauzerdə http://localhost:5173.
 
+Demo bazada son 6 ayın uydurma tarixçəsi var: 70-dən çox müştəri, 4 təchizatçı, 23 məhsul, 45-ə yaxın qaimə, 300-ə yaxın sifariş (tamamlanmış, açıq, ləğv olunmuş, endirimli, yenidən açılmış), qaytarmalar, silinmiş mallar, ödənməmiş borclar və az qalan mallar. Bütün adlar, telefonlar və nömrələr uydurmadır. Tarixçə sistemin öz funksiyaları ilə yaradılır (`backend/core/demo_history.py`), ona görə FIFO, partiyalar və borclar real işləmə ilə eynidir.
+
 | # | Addım | Nə göstəririk | Qayda |
 |---|---|---|---|
 | 1 | `admin@servo.az` ilə giriş → **Panel** | Bu ayın gəliri, FIFO mənfəəti, anbarın dəyəri, tədarükçü borcu | US-10 |
 | 2 | **Anbar** → "Yağ filtri" → **Partiyalar** | İki partiya: 5 × 10 AZN və 5 × 12 AZN. "növbəti" nişanı ən köhnə partiyadadır | R2 |
-| 3 | **Sifarişlər** → #2 (açıq) → "Əyləc bəndi" × **9** | Qırmızı xəta: `R1: … mövcud: 4` | R1, S1 |
+| 3 | **Sifarişlər** → siyahıda ən yuxarıdakı **Murad Həsənov** (açıq) → "Əyləc bəndi" × **9** | Qırmızı xəta: `R1: … mövcud: 4` | R1, S1 |
 | 4 | Eyni hissədən × 2 | Sətir yazılır, "Maya (FIFO)" sütunu, mənfəət yenilənir | R2, S2 |
 | 5 | Sətirdə **Qaytar** | Anbarda partiya əvvəlki qalığına qayıdır | R3, S3 |
 | 6 | Endirimə cəmdən böyük rəqəm | `R5: Endirim … çox ola bilməz` | R5, S6 |
