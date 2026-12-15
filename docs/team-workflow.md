@@ -42,9 +42,9 @@ Hər üzv öz sahəsinin kodunu, testlərini və sənədini müdafiədə izah ed
 
 | Üzv | Sahə | Fayllar | Müdafiədə izah edir |
 |---|---|---|---|
-| Alızadə Alı | Anbar və FIFO | `warehouse/rules.py`, `warehouse/services.py`, `tests/unit/test_warehouse_rules.py` | R1, R2, R3, R6, R7, ADR-003 |
-| Əliyev Raul | Sifarişlər, rollar və frontend | `orders/*`, `accounts/*`, `frontend/src/*`, `tests/unit/test_order_rules.py` | R4, R5, R8, US-5…US-10, demo |
-| Quliyev Şahin | Paralellik, baza, infra | `test_concurrency.py`, `docker-compose.yml`, `Dockerfile`-lar, `.github/workflows/ci.yml` | S9, ADR-001, ADR-002, ADR-004, CI, C4 |
+| Alızadə Alı | Sifarişlər, rollar, frontend, testlər, CI | `orders/*`, `accounts/*`, `frontend/src/*`, `tests/*`, `.github/workflows/ci.yml` | R4, R5, R8, US-5…US-10, testlər, CI, demo |
+| Əliyev Raul | Anbar və FIFO | `warehouse/rules.py`, `warehouse/services.py`, `tests/unit/test_warehouse_rules.py` | R1, R2, R3, R6, R7, ADR-003 |
+| Quliyev Şahin | Paralellik, baza, Docker | `test_concurrency.py`, `docker-compose.yml`, `Dockerfile`-lar | S9, ADR-001, ADR-002, ADR-004, C4 |
 
 Kim hansı slaydı danışır: [`cixis-metni.md`](cixis-metni.md).
 
