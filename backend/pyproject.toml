@@ -1,0 +1,26 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S"]
+ignore = ["S101", "E501", "DJ008"]  # assert ok in tests; formatter handles length; __str__ optional
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]
+"accounts/management/commands/seed_demo.py" = ["S106"]
+"config/settings.py" = ["S105"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py", "*_test.py"]
+testpaths = ["tests"]
+markers = [
+  "integration: needs a real PostgreSQL database",
+]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["accounts", "customers", "warehouse", "orders", "core"]
+omit = ["*/migrations/*", "*/admin.py", "*/management/*"]
