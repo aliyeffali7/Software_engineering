@@ -2,7 +2,9 @@ import { useState } from "react";
 
 import { api, type MechanicReport, type MonthReport, type ProductReport } from "../api";
 import { BarList, GroupedColumnChart } from "../components/charts";
-import { Empty, ErrorBox, PageHeader, useLoad } from "../components/ui";
+import { Banknote, ClipboardCheck, TrendingUp, Wallet } from "lucide-react";
+
+import { Empty, ErrorBox, Kpi, PageHeader, useLoad } from "../components/ui";
 import { money } from "../format";
 
 const REVENUE = { name: "Gəlir", color: "var(--series-1)" };
@@ -41,7 +43,7 @@ export default function ReportsPage() {
         title="Hesabatlar"
         subtitle="Yalnız tamamlanmış sifarişlər, tamamlanma ayına görə (R10)"
         actions={
-          <label className="row gap">
+          <label className="row gap period">
             <span className="muted">Dövr</span>
             <select value={months} onChange={(e) => setMonths(Number(e.target.value))} aria-label="Hesabat dövrü">
               <option value={3}>Son 3 ay</option>
@@ -55,22 +57,10 @@ export default function ReportsPage() {
 
       {monthly && (
         <div className="kpis">
-          <div className="kpi">
-            <span className="muted">Gəlir</span>
-            <strong>{money(sum("revenue"))}</strong>
-          </div>
-          <div className="kpi kpi-accent">
-            <span className="muted">Mənfəət (FIFO)</span>
-            <strong>{money(sum("profit"))}</strong>
-          </div>
-          <div className="kpi">
-            <span className="muted">Yığılan ödəniş</span>
-            <strong>{money(sum("collected"))}</strong>
-          </div>
-          <div className="kpi">
-            <span className="muted">Tamamlanmış sifariş</span>
-            <strong>{orderCount}</strong>
-          </div>
+          <Kpi icon={Banknote} tone="blue" label="Gəlir" value={money(sum("revenue"))} />
+          <Kpi icon={TrendingUp} tone="green" label="Mənfəət (FIFO)" value={money(sum("profit"))} />
+          <Kpi icon={Wallet} tone="blue" label="Yığılan ödəniş" value={money(sum("collected"))} />
+          <Kpi icon={ClipboardCheck} tone="amber" label="Tamamlanmış sifariş" value={String(orderCount)} />
         </div>
       )}
 

@@ -21,7 +21,7 @@ Demo bazada son 6 ayın uydurma tarixçəsi var: 70-dən çox müştəri, 4 təc
 | 11 | **Tam borc** → qəbul et → **Yenidən aç** | Vəziyyət "Ödənilib"; yenidən açma rədd olunur (409 R9) | R9, S14 |
 | 12 | **Müştəri borcları** | Borclu sifarişlər, ümumi borc | US-13 |
 | 13 | **Hesabatlar** → 12 ay | Aylıq gəlir, FIFO mənfəəti, yığılan; top hissələr, ustalar | R10, US-14, US-15, S16 |
-| 14 | Çıxış → `rashad@servo.az` ilə giriş | Yalnız öz sifarişləri, maya dəyəri, mənfəət, ödəniş və hesabat yoxdur | R8, S11 |
+| 14 | Sol altda çıxış düyməsi → `rashad@servo.az` ilə giriş | Yalnız öz sifarişləri, maya dəyəri, mənfəət, ödəniş və hesabat yoxdur | R8, S11 |
 | 15 | Terminalda `pytest tests/integration/test_concurrency.py -v` | Son hissəni 2 (və 6) paralel sorğu istəyir, yalnız 1 (3) uğur; iki paralel ödəniş borcu aşmır | S9, S15 |
 | 16 | http://localhost:8000/docs | Avtomatik API sənədi | — |
 | 17 | GitHub → Actions | Yaşıl CI: lint, testlər, örtük, Semgrep, Trivy | — |

@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 
 import { api, type Debts } from "../api";
-import { Empty, ErrorBox, PageHeader, useLoad } from "../components/ui";
+import { ClipboardList, HandCoins } from "lucide-react";
+
+import { Empty, ErrorBox, Kpi, PageHeader, useLoad } from "../components/ui";
 import { date, money, paymentClass } from "../format";
 
 /** US-12. Every completed order the customer has not fully paid (R9). */
@@ -14,17 +16,11 @@ export default function DebtsPage() {
       <ErrorBox message={error} />
       {data && (
         <>
-          <div className="kpis">
-            <div className={`kpi ${Number(data.total_debt) > 0 ? "kpi-warn" : ""}`}>
-              <span className="muted">Ümumi borc</span>
-              <strong>{money(data.total_debt)}</strong>
-            </div>
-            <div className="kpi">
-              <span className="muted">Borclu sifarişlər</span>
-              <strong>{data.count}</strong>
-            </div>
+          <div className="kpis kpis-2">
+            <Kpi icon={HandCoins} tone="red" label="Ümumi borc" value={money(data.total_debt)} alert={Number(data.total_debt) > 0} />
+            <Kpi icon={ClipboardList} tone="amber" label="Borclu sifarişlər" value={String(data.count)} />
           </div>
-          <section className="card">
+          <section className="card card-table">
             {data.orders.length === 0 ? (
               <Empty>Borc yoxdur, bütün sifarişlər ödənilib.</Empty>
             ) : (

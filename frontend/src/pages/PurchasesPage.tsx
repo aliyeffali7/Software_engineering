@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 
 import { api, type Product, type Purchase, type Supplier } from "../api";
-import { Empty, ErrorBox, PageHeader, useAction, useLoad } from "../components/ui";
+import { Plus } from "lucide-react";
+
+import { Empty, ErrorBox, FormCard, PageHeader, useAction, useLoad } from "../components/ui";
 import { date, money } from "../format";
 
 interface Line {
@@ -15,6 +17,7 @@ const NEW_LINE: Line = { product: "", quantity: "1", unit_cost: "" };
 export default function PurchasesPage() {
   const [purchases, error, reload] = useLoad(() => api.get<Purchase[]>("/warehouse/purchases/").then((r) => r.data));
   const action = useAction();
+  const [showForm, setShowForm] = useState(false);
 
   async function pay(p: Purchase) {
     const amount = window.prompt(`Qaimə #${p.id}: nə qədər ödənilir? (qalan borc ${money(p.debt)})`, p.debt);
@@ -29,10 +32,28 @@ export default function PurchasesPage() {
 
   return (
     <>
-      <PageHeader title="Alışlar (qaimə)" subtitle="Hər sətir anbarda yeni partiya yaradır. Ödənilməyən hissə tədarükçüyə borcdur (R6)." />
-      <NewPurchaseForm onCreated={reload} />
+      <PageHeader
+        title="Alışlar (qaimə)"
+        subtitle="Hər sətir anbarda yeni partiya yaradır. Ödənilməyən hissə tədarükçüyə borcdur (R6)."
+        actions={
+          !showForm && (
+            <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+              <Plus size={16} /> Yeni alış
+            </button>
+          )
+        }
+      />
+      {showForm && (
+        <NewPurchaseForm
+          onClose={() => setShowForm(false)}
+          onCreated={() => {
+            setShowForm(false);
+            reload();
+          }}
+        />
+      )}
       <ErrorBox message={error || action.error} />
-      <section className="card">
+      <section className="card card-table">
         {purchases?.length === 0 && <Empty>Alış yoxdur.</Empty>}
         {!!purchases?.length && (
           <table>
@@ -52,14 +73,15 @@ export default function PurchasesPage() {
               {purchases.map((p) => (
                 <tr key={p.id} className={p.status === "CANCELLED" ? "muted strike" : ""}>
                   <td>
-                    #{p.id} {p.invoice_no && <span className="muted">({p.invoice_no})</span>}
+                    <strong>#{p.id}</strong>
+                    {p.invoice_no && <div className="muted small">{p.invoice_no}</div>}
                   </td>
                   <td>{p.supplier_name}</td>
                   <td>{date(p.created_at)}</td>
                   <td className="small">
                     {p.lines.map((l) => (
-                      <div key={l.id}>
-                        {l.product_name} × {l.quantity} @ {money(l.unit_cost)}
+                      <div key={l.id} className="line-item">
+                        {l.product_name} <span className="muted">× {l.quantity} · {money(l.unit_cost)}</span>
                       </div>
                     ))}
                   </td>
@@ -70,11 +92,11 @@ export default function PurchasesPage() {
                     {p.status === "ACTIVE" ? (
                       <>
                         {Number(p.debt) > 0 && (
-                          <button className="btn-link" onClick={() => pay(p)}>
+                          <button className="btn btn-sm" onClick={() => pay(p)}>
                             Ödə
                           </button>
                         )}
-                        <button className="btn-link danger" onClick={() => cancel(p)}>
+                        <button className="btn btn-sm btn-soft-danger" onClick={() => cancel(p)}>
                           Ləğv
                         </button>
                       </>
@@ -92,7 +114,7 @@ export default function PurchasesPage() {
   );
 }
 
-function NewPurchaseForm({ onCreated }: { onCreated: () => void }) {
+function NewPurchaseForm({ onCreated, onClose }: { onCreated: () => void; onClose: () => void }) {
   const [suppliers] = useLoad(() => api.get<Supplier[]>("/warehouse/suppliers/").then((r) => r.data));
   const [products] = useLoad(() => api.get<Product[]>("/warehouse/products/").then((r) => r.data));
   const [supplier, setSupplier] = useState("");
@@ -123,8 +145,7 @@ function NewPurchaseForm({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <form className="card" onSubmit={submit}>
-      <h2>Yeni alış</h2>
+    <FormCard title="Yeni alış" onClose={onClose} onSubmit={submit}>
       <ErrorBox message={action.error} />
       <div className="form-grid">
         <label>
@@ -180,6 +201,6 @@ function NewPurchaseForm({ onCreated }: { onCreated: () => void }) {
           Alışı yaz
         </button>
       </div>
-    </form>
+    </FormCard>
   );
 }

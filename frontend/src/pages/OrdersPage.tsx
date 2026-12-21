@@ -3,7 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { api, type Customer, type Order, type User } from "../api";
 import { useAuth } from "../auth";
-import { Empty, ErrorBox, PageHeader, useAction, useLoad } from "../components/ui";
+import { Plus } from "lucide-react";
+
+import { Empty, ErrorBox, FormCard, PageHeader, SearchBox, useAction, useLoad } from "../components/ui";
 import { date, money, paymentClass, statusClass } from "../format";
 
 export default function OrdersPage() {
@@ -24,27 +26,34 @@ export default function OrdersPage() {
         title={isAdmin ? "Sifarişlər" : "Mənim sifarişlərim"}
         subtitle={isAdmin ? undefined : "Yalnız sizə təyin olunan sifarişlər görünür (R8)"}
         actions={
-          isAdmin && (
-            <button className="btn btn-primary" onClick={() => setShowForm((v) => !v)}>
-              {showForm ? "Bağla" : "+ Yeni sifariş"}
+          isAdmin &&
+          !showForm && (
+            <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+              <Plus size={16} /> Yeni sifariş
             </button>
           )
         }
       />
-      {showForm && <NewOrderForm onCreated={reload} />}
+      {showForm && <NewOrderForm onCreated={reload} onClose={() => setShowForm(false)} />}
 
       <div className="toolbar">
-        <input placeholder="Nömrə, müştəri və ya sifariş №" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">Hamısı</option>
-          <option value="OPEN">Açıq</option>
-          <option value="COMPLETED">Tamamlanıb</option>
-          <option value="CANCELLED">Ləğv edilib</option>
-        </select>
+        <SearchBox placeholder="Nömrə, müştəri və ya sifariş №" value={q} onChange={setQ} />
+        <div className="segmented" role="group" aria-label="Status">
+          {[
+            ["", "Hamısı"],
+            ["OPEN", "Açıq"],
+            ["COMPLETED", "Tamamlanıb"],
+            ["CANCELLED", "Ləğv edilib"],
+          ].map(([value, label]) => (
+            <button type="button" key={value} className={status === value ? "on" : ""} onClick={() => setStatus(value)} aria-pressed={status === value}>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <ErrorBox message={error} />
-      <section className="card">
+      <section className="card card-table">
         {orders && orders.length === 0 && <Empty>Sifariş yoxdur.</Empty>}
         {orders && orders.length > 0 && (
           <table>
@@ -63,11 +72,13 @@ export default function OrdersPage() {
               {orders.map((o) => (
                 <tr key={o.id}>
                   <td>
-                    <Link to={`/orders/${o.id}`}>#{o.id}</Link>
+                    <Link to={`/orders/${o.id}`} className="id-link">
+                      #{o.id}
+                    </Link>
                   </td>
                   <td>{o.customer_name}</td>
                   <td>
-                    {o.car_brand} {o.car_model} <span className="plate">{o.plate}</span>
+                    {o.car_brand} {o.car_model} {o.plate && <span className="plate">{o.plate}</span>}
                   </td>
                   <td>{o.mechanic_name ?? "—"}</td>
                   <td>
@@ -88,7 +99,7 @@ export default function OrdersPage() {
   );
 }
 
-function NewOrderForm({ onCreated }: { onCreated: () => void }) {
+function NewOrderForm({ onCreated, onClose }: { onCreated: () => void; onClose: () => void }) {
   const navigate = useNavigate();
   const [customers] = useLoad(() => api.get<Customer[]>("/customers/").then((r) => r.data));
   const [mechanics] = useLoad(() => api.get<User[]>("/auth/mechanics/").then((r) => r.data));
@@ -115,7 +126,7 @@ function NewOrderForm({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <form className="card form-grid" onSubmit={submit}>
+    <FormCard title="Yeni sifariş" onClose={onClose} onSubmit={submit} className="form-grid">
       <ErrorBox message={error} />
       <label>
         Müştəri
@@ -148,6 +159,6 @@ function NewOrderForm({ onCreated }: { onCreated: () => void }) {
           Sifariş aç
         </button>
       </div>
-    </form>
+    </FormCard>
   );
 }

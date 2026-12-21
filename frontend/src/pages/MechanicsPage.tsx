@@ -1,19 +1,23 @@
 import { useState, type FormEvent } from "react";
 
 import { api, type User } from "../api";
-import { Empty, ErrorBox, PageHeader, useAction, useLoad } from "../components/ui";
+import { Plus } from "lucide-react";
+
+import { Empty, ErrorBox, FormCard, PageHeader, useAction, useLoad } from "../components/ui";
 
 const EMPTY = { first_name: "", last_name: "", email: "", phone: "", password: "" };
 
 export default function MechanicsPage() {
   const [mechanics, error, reload] = useLoad(() => api.get<User[]>("/auth/mechanics/").then((r) => r.data));
   const [form, setForm] = useState(EMPTY);
+  const [showForm, setShowForm] = useState(false);
   const action = useAction();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (await action.run(() => api.post("/auth/mechanics/", form))) {
       setForm(EMPTY);
+      setShowForm(false);
       reload();
     }
   }
@@ -27,8 +31,19 @@ export default function MechanicsPage() {
 
   return (
     <>
-      <PageHeader title="Ustalar" subtitle="Usta yalnız ona təyin olunan sifarişləri görür, alış qiymətlərini görmür (R8)" />
-      <form className="card form-grid" onSubmit={submit}>
+      <PageHeader
+        title="Ustalar"
+        subtitle="Usta yalnız ona təyin olunan sifarişləri görür, alış qiymətlərini görmür (R8)"
+        actions={
+          !showForm && (
+            <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+              <Plus size={16} /> Yeni usta
+            </button>
+          )
+        }
+      />
+      {showForm && (
+      <FormCard title="Yeni usta" onClose={() => setShowForm(false)} onSubmit={submit} className="form-grid">
         <ErrorBox message={action.error} />
         {field("first_name", "Ad")}
         {field("last_name", "Soyad")}
@@ -40,9 +55,10 @@ export default function MechanicsPage() {
             Usta əlavə et
           </button>
         </div>
-      </form>
+      </FormCard>
+      )}
       <ErrorBox message={error} />
-      <section className="card">
+      <section className="card card-table">
         {mechanics?.length === 0 && <Empty>Usta yoxdur.</Empty>}
         {!!mechanics?.length && (
           <table>

@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 
 import { api, type Customer } from "../api";
-import { Empty, ErrorBox, PageHeader, useAction, useLoad } from "../components/ui";
+import { Plus } from "lucide-react";
+
+import { Empty, ErrorBox, FormCard, PageHeader, SearchBox, useAction, useLoad } from "../components/ui";
 
 const EMPTY = { full_name: "", phone: "", car_brand: "", car_model: "", plate: "", note: "" };
 
@@ -12,12 +14,14 @@ export default function CustomersPage() {
     [q],
   );
   const [form, setForm] = useState(EMPTY);
+  const [showForm, setShowForm] = useState(false);
   const action = useAction();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (await action.run(() => api.post("/customers/", form))) {
       setForm(EMPTY);
+      setShowForm(false);
       reload();
     }
   }
@@ -31,9 +35,19 @@ export default function CustomersPage() {
 
   return (
     <>
-      <PageHeader title="Müştərilər" />
-      <form className="card form-grid" onSubmit={submit}>
-        <h2 className="span-2">Yeni müştəri</h2>
+      <PageHeader
+        title="Müştərilər"
+        subtitle={customers ? `${customers.length} müştəri` : undefined}
+        actions={
+          !showForm && (
+            <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+              <Plus size={16} /> Yeni müştəri
+            </button>
+          )
+        }
+      />
+      {showForm && (
+      <FormCard title="Yeni müştəri" onClose={() => setShowForm(false)} onSubmit={submit} className="form-grid">
         <ErrorBox message={action.error} />
         {field("full_name", "Ad, soyad", true)}
         {field("phone", "Telefon (unikal)", true)}
@@ -46,13 +60,14 @@ export default function CustomersPage() {
             Əlavə et
           </button>
         </div>
-      </form>
+      </FormCard>
+      )}
 
       <div className="toolbar">
-        <input placeholder="Ad, telefon və ya nömrə" value={q} onChange={(e) => setQ(e.target.value)} />
+        <SearchBox placeholder="Ad, telefon və ya nömrə" value={q} onChange={setQ} />
       </div>
       <ErrorBox message={error} />
-      <section className="card">
+      <section className="card card-table">
         {customers?.length === 0 && <Empty>Müştəri tapılmadı.</Empty>}
         {!!customers?.length && (
           <table>

@@ -1,6 +1,6 @@
 # Servo Lite: çıxış mətni və bölgü
 
-Komanda: **Alızadə Alı · Əliyev Raul · Quliyev Şahin · Sakif · Tural**
+Komanda: **Alızadə Alı · Əliyev Raul · Quliyev Şahin · Fətəliyev Sakif · Əliyev Tural**
 
 Ümumi vaxt təxminən 17 dəqiqədir: Raul ~2.5 dəqiqə, Şahin ~2.5 dəqiqə, Sakif ~1.5 dəqiqə, Tural ~1.5 dəqiqə, Alı ~9 dəqiqə (slaydlar və canlı demo), sonra suallar.
 
@@ -14,8 +14,8 @@ Hər üzv bir dəfə, ardıcıl danışır. Söz bir dəfə ötürülür və ger
 |---|---|---|---|---|---|
 | 1 | **Əliyev Raul** | Slayd 1–4: giriş, sistem, 10 qayda, FIFO | ~2.5 dəq | Anbar və FIFO: `warehouse/rules.py`, `warehouse/services.py`, `tests/unit/test_warehouse_rules.py` | R1, R2, R3, R6, R7, ADR-003 |
 | 2 | **Quliyev Şahin** | Slayd 5–7: S9, arxitektura, modullar | ~2.5 dəq | Paralellik, baza, Docker: `test_concurrency.py`, `docker-compose.yml`, `Dockerfile`-lar | S9, ADR-001, ADR-002, ADR-004, C4 |
-| 3 | **Sakif** | Slayd 8: müştəri ödənişləri və borc | ~1.5 dəq | Ödənişlər: `payments/*`, `tests/unit/test_payment_rules.py`, `DebtsPage.tsx`, ödəniş paneli | R9, S12–S15, ADR-005 |
-| 4 | **Tural** | Slayd 9: hesabatlar | ~1.5 dəq | Hesabatlar: `reports/*`, `tests/unit/test_report_rules.py`, `ReportsPage.tsx`, `charts.tsx` | R10, S16, S17, ADR-005 |
+| 3 | **Fətəliyev Sakif** | Slayd 8: müştəri ödənişləri və borc | ~1.5 dəq | Ödənişlər: `payments/*`, `tests/unit/test_payment_rules.py`, `DebtsPage.tsx`, ödəniş paneli | R9, S12–S15, ADR-005 |
+| 4 | **Əliyev Tural** | Slayd 9: hesabatlar | ~1.5 dəq | Hesabatlar: `reports/*`, `tests/unit/test_report_rules.py`, `ReportsPage.tsx`, `charts.tsx` | R10, S16, S17, ADR-005 |
 | 5 | **Alızadə Alı** | Slayd 10–15: ekranlar, testlər, CI, ADR, nəticə + bütün canlı demo | ~9 dəq | Sifarişlər, rollar, frontend, testlər, CI: `orders/*`, `accounts/*`, `frontend/src/*`, `.github/workflows/ci.yml` | R4, R5, R8, testlər, CI, demo |
 
 Qaydalar:
@@ -26,7 +26,7 @@ Qaydalar:
 
 ### Slayd 1 — Başlıq · Raul
 
-> Salam. Biz Alızadə Alı, Əliyev Raul, Quliyev Şahin, Sakif və Tural. Mən Raulam, layihəni təqdim edəcəm. Sonra Şahin arxitekturanı, Sakif ödənişləri, Tural hesabatları danışacaq, Alı isə ekranları, testləri və canlı demonu göstərəcək. Layihəmizin adı Servo Lite-dır. Bu, kiçik avtoservisin müştərilərini, anbarını və iş sifarişlərini idarə edən veb sistemdir.
+> Salam. Biz Alızadə Alı, Əliyev Raul, Quliyev Şahin, Fətəliyev Sakif və Əliyev Tural. Mən Raulam, layihəni təqdim edəcəm. Sonra Şahin arxitekturanı, Sakif ödənişləri, Tural hesabatları danışacaq, Alı isə ekranları, testləri və canlı demonu göstərəcək. Layihəmizin adı Servo Lite-dır. Bu, kiçik avtoservisin müştərilərini, anbarını və iş sifarişlərini idarə edən veb sistemdir.
 
 ### Slayd 2 — Sistem nə edir · Raul
 
@@ -160,7 +160,7 @@ Bu əmrlər bazanı təmiz demo məlumata qaytarır. 1–2 dəqiqə gözləyin.
 | 11 | **Tam borc** → **Ödənişi qəbul et**, sonra **Yenidən aç** | Vəziyyət "Ödənilib" olur. Yenidən açanda R9 xətası: "Ödənişi olan sifariş açılmır." |
 | 12 | **Müştəri borcları** | "Bütün borclu sifarişlər, ən çox borcu olan yuxarıda. Paneldəki rəqəm buradan gəlir." |
 | 13 | **Hesabatlar** → dövrü **12 ay** seç, sütunun üstünə gəl | "Ay-ay gəlir, FIFO mənfəəti və yığılan pul. Altda ən çox satılan hissələr və ustalar (R10)." |
-| 14 | Çıx → `rashad@servo.az` / `usta12345` ilə gir | "Usta yalnız öz sifarişlərini görür, maya dəyəri, mənfəət, ödəniş və hesabat menyusu yoxdur (R8)." |
+| 14 | Sol altda çıxış düyməsi (ox işarəsi) → `rashad@servo.az` / `usta12345` ilə gir | "Usta yalnız öz sifarişlərini görür, maya dəyəri, mənfəət, ödəniş və hesabat menyusu yoxdur (R8)." |
 
 ### Terminal və GitHub: addım 15–17
 

@@ -45,8 +45,8 @@ Hər üzv öz sahəsinin kodunu, testlərini və sənədini müdafiədə izah ed
 | Alızadə Alı | Sifarişlər, rollar, frontend, testlər, CI | `orders/*`, `accounts/*`, `frontend/src/*`, `tests/*`, `.github/workflows/ci.yml` | R4, R5, R8, US-5…US-10, testlər, CI, demo |
 | Əliyev Raul | Anbar və FIFO | `warehouse/rules.py`, `warehouse/services.py`, `tests/unit/test_warehouse_rules.py` | R1, R2, R3, R6, R7, ADR-003 |
 | Quliyev Şahin | Paralellik, baza, Docker | `test_concurrency.py`, `docker-compose.yml`, `Dockerfile`-lar | S9, ADR-001, ADR-002, ADR-004, C4 |
-| Sakif | Müştəri ödənişləri və borc | `payments/*`, `tests/unit/test_payment_rules.py`, `frontend/src/pages/DebtsPage.tsx`, ödəniş paneli | R9, US-11…US-13, S12–S15, ADR-005 (ödəniş hissəsi) |
-| Tural | Hesabatlar və qrafiklər | `reports/*`, `tests/unit/test_report_rules.py`, `frontend/src/pages/ReportsPage.tsx`, `frontend/src/components/charts.tsx` | R10, US-14, US-15, S16, S17, ADR-005 (hesabat hissəsi) |
+| Fətəliyev Sakif | Müştəri ödənişləri və borc | `payments/*`, `tests/unit/test_payment_rules.py`, `frontend/src/pages/DebtsPage.tsx`, ödəniş paneli | R9, US-11…US-13, S12–S15, ADR-005 (ödəniş hissəsi) |
+| Əliyev Tural | Hesabatlar və qrafiklər | `reports/*`, `tests/unit/test_report_rules.py`, `frontend/src/pages/ReportsPage.tsx`, `frontend/src/components/charts.tsx` | R10, US-14, US-15, S16, S17, ADR-005 (hesabat hissəsi) |
 
 Kim hansı slaydı danışır: [`cixis-metni.md`](cixis-metni.md).
 

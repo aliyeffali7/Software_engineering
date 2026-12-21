@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Search, X, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 
 import { errorMessage } from "../api";
 
@@ -25,6 +27,91 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Empty({ children }: { children: ReactNode }) {
   return <div className="empty">{children}</div>;
+}
+
+export type Tone = "blue" | "green" | "amber" | "red" | "slate";
+
+/** A headline number with an icon. `to` makes the whole tile a link. */
+export function Kpi({
+  label,
+  value,
+  icon: Icon,
+  tone = "blue",
+  hint,
+  to,
+  alert,
+}: {
+  label: string;
+  value: string;
+  icon: LucideIcon;
+  tone?: Tone;
+  hint?: string;
+  to?: string;
+  alert?: boolean;
+}) {
+  const body = (
+    <>
+      <span className={`kpi-icon tone-${tone}`} aria-hidden>
+        <Icon size={18} strokeWidth={2.2} />
+      </span>
+      <span className="kpi-text">
+        <span className="kpi-label">{label}</span>
+        <strong className={`kpi-value ${alert ? "danger" : ""}`}>{value}</strong>
+        {hint && <span className="kpi-hint">{hint}</span>}
+      </span>
+    </>
+  );
+  return to ? (
+    <Link to={to} className="kpi kpi-link">
+      {body}
+    </Link>
+  ) : (
+    <div className="kpi">{body}</div>
+  );
+}
+
+/** A card holding a create form, opened from the page header. */
+export function FormCard({
+  title,
+  onClose,
+  onSubmit,
+  children,
+  className = "",
+}: {
+  title: string;
+  onClose: () => void;
+  onSubmit: (e: FormEvent) => void;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <form className={`card form-card ${className}`} onSubmit={onSubmit}>
+      <div className="card-head">
+        <h2>{title}</h2>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label="Bağla">
+          <X size={18} />
+        </button>
+      </div>
+      {children}
+    </form>
+  );
+}
+
+export function SearchBox({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+}) {
+  return (
+    <label className="search">
+      <Search size={16} aria-hidden />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
+    </label>
+  );
 }
 
 /** Load data once and reload on demand. Returns [data, error, reload]. */

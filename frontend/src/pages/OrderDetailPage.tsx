@@ -29,6 +29,9 @@ export default function OrderDetailPage() {
 
   return (
     <>
+      <Link to="/orders" className="back">
+        ← Sifarişlər
+      </Link>
       <PageHeader
         title={`Sifariş #${order.id}`}
         subtitle={`${order.customer_name} · ${order.customer_phone} · ${date(order.created_at)}`}
@@ -58,9 +61,6 @@ export default function OrderDetailPage() {
           </>
         }
       />
-      <Link to="/orders" className="back">
-        ← Sifarişlər
-      </Link>
       <ErrorBox message={error} />
       {!open && (
         <div className="alert alert-info">

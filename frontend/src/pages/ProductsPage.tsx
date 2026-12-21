@@ -1,7 +1,9 @@
 import { Fragment, useState, type FormEvent } from "react";
 
 import { api, type Batch, type Product } from "../api";
-import { Empty, ErrorBox, PageHeader, useAction, useLoad } from "../components/ui";
+import { Plus } from "lucide-react";
+
+import { Empty, ErrorBox, FormCard, PageHeader, SearchBox, useAction, useLoad } from "../components/ui";
 import { date, money } from "../format";
 
 const EMPTY = { name: "", code: "", sell_price: "", low_stock_threshold: "2" };
@@ -14,22 +16,34 @@ export default function ProductsPage() {
   );
   const [open, setOpen] = useState<number | null>(null);
   const [form, setForm] = useState(EMPTY);
+  const [showForm, setShowForm] = useState(false);
   const action = useAction();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (await action.run(() => api.post("/warehouse/products/", form))) {
       setForm(EMPTY);
+      setShowForm(false);
       reload();
     }
   }
 
   return (
     <>
-      <PageHeader title="Anbar" subtitle="Hissələr partiyalarla saxlanılır, çıxış ən köhnə partiyadan olur (FIFO, R2)" />
+      <PageHeader
+        title="Anbar"
+        subtitle="Hissələr partiyalarla saxlanılır, çıxış ən köhnə partiyadan olur (FIFO, R2)"
+        actions={
+          !showForm && (
+            <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+              <Plus size={16} /> Yeni məhsul
+            </button>
+          )
+        }
+      />
 
-      <form className="card form-grid" onSubmit={submit}>
-        <h2 className="span-2">Yeni məhsul</h2>
+      {showForm && (
+      <FormCard title="Yeni məhsul" onClose={() => setShowForm(false)} onSubmit={submit} className="form-grid">
         <ErrorBox message={action.error} />
         <label>
           Ad
@@ -53,13 +67,14 @@ export default function ProductsPage() {
           </button>
           <span className="muted"> Stok yalnız alış (qaimə) ilə artır.</span>
         </div>
-      </form>
+      </FormCard>
+      )}
 
       <div className="toolbar">
-        <input placeholder="Ad və ya kod" value={q} onChange={(e) => setQ(e.target.value)} />
+        <SearchBox placeholder="Ad və ya kod" value={q} onChange={setQ} />
       </div>
       <ErrorBox message={error} />
-      <section className="card">
+      <section className="card card-table">
         {products?.length === 0 && <Empty>Məhsul yoxdur.</Empty>}
         {!!products?.length && (
           <table>
@@ -79,8 +94,10 @@ export default function ProductsPage() {
                     <td>{p.name}</td>
                     <td className="mono">{p.code}</td>
                     <td className="num">{money(p.sell_price)}</td>
-                    <td className={`num ${p.is_low_stock ? "danger" : ""}`}>
-                      {p.stock_quantity} {p.unit}
+                    <td className="num">
+                      <span className={`qty ${p.is_low_stock ? "qty-low" : ""}`}>
+                        {p.stock_quantity} {p.unit}
+                      </span>
                     </td>
                     <td className="actions">
                       <button className="btn-link" onClick={() => setOpen(open === p.id ? null : p.id)}>
@@ -156,7 +173,7 @@ function Batches({ product, onChange }: { product: Product; onChange: () => void
           </tbody>
         </table>
       )}
-      <form className="row gap" onSubmit={writeOff}>
+      <form className="row gap writeoff" onSubmit={writeOff}>
         <input type="number" min="1" value={qty} onChange={(e) => setQty(e.target.value)} />
         <button className="btn btn-ghost" disabled={action.busy}>
           Sil (xarab / itki)
