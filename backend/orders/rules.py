@@ -69,12 +69,18 @@ def check_can_complete(status, service_count, product_count, discount, subtotal)
     check_discount(discount, subtotal)
 
 
-def check_can_reopen(status, is_admin):
-    """R4. Only the admin can reopen, and only a completed order."""
+def check_can_reopen(status, is_admin, paid=ZERO):
+    """R4. Only the admin can reopen, and only a completed order.
+
+    R9. An order the customer has already paid for (even in part) stays closed,
+    otherwise its total could drop below what was paid.
+    """
     if not is_admin:
         raise RuleError("R4", "Sifarişi yalnız rəhbər yenidən aça bilər.", http_status=403)
     if status != COMPLETED:
         raise RuleError("R4", "Yalnız tamamlanmış sifariş yenidən açıla bilər.", http_status=409)
+    if paid > ZERO:
+        raise RuleError("R9", "Ödənişi olan sifarişi yenidən açmaq olmaz.", http_status=409)
 
 
 def check_can_cancel(status):

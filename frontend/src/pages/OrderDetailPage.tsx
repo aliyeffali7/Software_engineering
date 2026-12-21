@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { api, type Order, type Product } from "../api";
+import { api, type Order, type PaymentBalance, type PaymentMethod, type Product } from "../api";
 import { useAuth } from "../auth";
 import { Empty, ErrorBox, PageHeader, useAction, useLoad } from "../components/ui";
-import { date, money, statusClass } from "../format";
+import { date, money, paymentClass, statusClass } from "../format";
 
 export default function OrderDetailPage() {
   const { id } = useParams();
@@ -35,6 +35,7 @@ export default function OrderDetailPage() {
         actions={
           <>
             <span className={statusClass[order.status]}>{order.status_label}</span>
+            {order.payment && <span className={paymentClass[order.payment.status]}>{order.payment.status_label}</span>}
             {isAdmin && open && (
               <>
                 <button className="btn btn-primary" disabled={busy} onClick={() => act("complete")}>
@@ -89,6 +90,8 @@ export default function OrderDetailPage() {
         </section>
         <Totals order={order} isAdmin={isAdmin} onDiscount={(d) => act("discount", { discount: d })} busy={busy} />
       </div>
+
+      {isAdmin && order.status === "COMPLETED" && <PaymentsPanel orderId={order.id} onChange={reload} />}
 
       <section className="card">
         <h2>Xidmətlər</h2>
@@ -267,5 +270,108 @@ function AddProductForm({ onAdd, busy }: { onAdd: (product: number, quantity: nu
         + Hissə
       </button>
     </form>
+  );
+}
+
+const METHODS: { value: PaymentMethod; label: string }[] = [
+  { value: "CASH", label: "Nağd" },
+  { value: "CARD", label: "Kart" },
+  { value: "TRANSFER", label: "Köçürmə" },
+];
+
+/** US-11 / R9. Customer pays a completed order, in one go or in parts. */
+export function PaymentsPanel({ orderId, onChange }: { orderId: number; onChange: () => void }) {
+  const [balance, loadError, reload] = useLoad(
+    () => api.get<PaymentBalance>(`/payments/orders/${orderId}/`).then((r) => r.data),
+    [orderId],
+  );
+  const { busy, error, run } = useAction();
+  const [amount, setAmount] = useState("");
+  const [method, setMethod] = useState<PaymentMethod>("CASH");
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const ok = await run(() => api.post(`/payments/orders/${orderId}/`, { amount, method }));
+    if (ok) {
+      setAmount("");
+      reload();
+      onChange();
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2>Ödənişlər</h2>
+      <ErrorBox message={loadError ?? error} />
+      {balance && (
+        <>
+          <dl className="facts facts-inline">
+            <dt>Yekun</dt>
+            <dd className="num">{money(balance.total)}</dd>
+            <dt>Ödənilib</dt>
+            <dd className="num success">{money(balance.paid)}</dd>
+            <dt>Borc</dt>
+            <dd className={`num ${Number(balance.debt) > 0 ? "danger" : ""}`}>
+              <b>{money(balance.debt)}</b>
+            </dd>
+            <dt>Vəziyyət</dt>
+            <dd>
+              <span className={paymentClass[balance.status]}>{balance.status_label}</span>
+            </dd>
+          </dl>
+          {balance.payments.length > 0 ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarix</th>
+                  <th>Üsul</th>
+                  <th>Qəbul edən</th>
+                  <th className="num">Məbləğ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {balance.payments.map((p) => (
+                  <tr key={p.id}>
+                    <td>{date(p.created_at)}</td>
+                    <td>{p.method_label}</td>
+                    <td>{p.created_by_name ?? "—"}</td>
+                    <td className="num">{money(p.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <Empty>Hələ ödəniş yoxdur.</Empty>
+          )}
+          {Number(balance.debt) > 0 && (
+            <form className="row gap add-row" onSubmit={submit}>
+              <input
+                type="number"
+                step="0.01"
+                min="0.01"
+                placeholder={`Məbləğ (borc ${money(balance.debt)})`}
+                aria-label="Ödəniş məbləği"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                required
+              />
+              <select value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)} aria-label="Ödəniş üsulu">
+                {METHODS.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+              <button type="button" className="btn btn-ghost" onClick={() => setAmount(balance.debt)}>
+                Tam borc
+              </button>
+              <button className="btn btn-primary" disabled={busy}>
+                Ödənişi qəbul et
+              </button>
+            </form>
+          )}
+        </>
+      )}
+    </section>
   );
 }

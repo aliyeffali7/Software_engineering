@@ -14,6 +14,8 @@ from accounts.models import User
 from core.demo_history import History
 from customers.models import Customer
 from orders import services as orders
+from payments import services as payments
+from payments.models import CustomerPayment
 from warehouse import services as warehouse
 from warehouse.models import Product, Supplier
 
@@ -99,6 +101,8 @@ class Command(BaseCommand):
         orders.add_product(order.pk, motor_oil.pk, 1)
         orders.add_product(order.pk, filt.pk, 1)
         orders.complete(order.pk)
+        # Customer paid part at pick-up: the rest is the debt shown in the demo (R9).
+        payments.add_payment(order.pk, D("50"), CustomerPayment.Method.CASH, user=admin)
 
         open_order = orders.create_order(c1, mechanic=rashad, complaint="Əyləcdən səs gəlir")
         orders.add_service(open_order.pk, "Əyləc bəndlərinin dəyişməsi", D("30"))

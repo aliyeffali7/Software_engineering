@@ -142,6 +142,7 @@ export interface Order {
   created_at: string;
   completed_at: string | null;
   totals: OrderTotals;
+  payment: OrderPayment | null; // only completed orders have a balance (R9)
   services?: { id: number; name: string; price: string }[];
   products?: {
     id: number;
@@ -155,11 +156,89 @@ export interface Order {
   }[];
 }
 
+export type PaymentStatus = "UNPAID" | "PARTIAL" | "PAID";
+export type PaymentMethod = "CASH" | "CARD" | "TRANSFER";
+
+export interface OrderPayment {
+  paid: string;
+  debt: string;
+  status: PaymentStatus;
+  status_label: string;
+}
+
+export interface Payment {
+  id: number;
+  amount: string;
+  method: PaymentMethod;
+  method_label: string;
+  note: string;
+  created_at: string;
+  created_by_name: string | null;
+}
+
+export interface PaymentBalance {
+  order: number;
+  total: string;
+  paid: string;
+  debt: string;
+  status: PaymentStatus;
+  status_label: string;
+  payments: Payment[];
+}
+
+export interface DebtRow {
+  order: number;
+  customer: number;
+  customer_name: string;
+  customer_phone: string;
+  plate: string;
+  completed_at: string;
+  total: string;
+  paid: string;
+  debt: string;
+  status: PaymentStatus;
+  status_label: string;
+}
+
+export interface Debts {
+  total_debt: string;
+  count: number;
+  orders: DebtRow[];
+}
+
+export interface MonthReport {
+  month: string;
+  label: string;
+  orders: number;
+  revenue: string;
+  cost: string;
+  profit: string;
+  collected: string;
+}
+
+export interface ProductReport {
+  code: string;
+  name: string;
+  quantity: number;
+  revenue: string;
+  cost: string;
+  profit: string;
+}
+
+export interface MechanicReport {
+  mechanic: string;
+  orders: number;
+  services: string;
+  revenue: string;
+}
+
 export interface Dashboard {
   open_orders: number;
   month_revenue: string;
   month_profit: string;
+  month_collected: string;
   stock_value: string;
   supplier_debt: string;
+  customer_debt: string;
   low_stock: Product[];
 }

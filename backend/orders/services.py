@@ -109,7 +109,8 @@ def complete(order_id):
 def reopen(order_id, user):
     """US-8 / R4. Stock does not move: the parts are still in the car."""
     order = _lock(order_id)
-    rules.check_can_reopen(order.status, user.is_admin)
+    paid = sum((p.amount for p in order.payments.all()), Decimal("0"))
+    rules.check_can_reopen(order.status, user.is_admin, paid)
     order.status = Order.Status.OPEN
     order.completed_at = None
     order.save(update_fields=["status", "completed_at"])

@@ -22,7 +22,7 @@ from .serializers import (
 def visible_orders(user):
     """R8. A mechanic's queryset holds only orders assigned to them."""
     qs = Order.objects.select_related("customer", "mechanic").prefetch_related(
-        "services", "products__product"
+        "services", "products__product", "payments"
     )
     return qs if user.is_admin else qs.filter(mechanic=user)
 

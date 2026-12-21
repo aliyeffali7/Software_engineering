@@ -18,6 +18,8 @@ export default function DashboardPage() {
             <Kpi label="Bu ay gəlir" value={money(data.month_revenue)} />
             <Kpi label="Bu ay mənfəət (FIFO)" value={money(data.month_profit)} accent />
             <Kpi label="Anbarın dəyəri" value={money(data.stock_value)} />
+            <Kpi label="Bu ay yığılan ödəniş" value={money(data.month_collected)} />
+            <Kpi label="Müştərilərin borcu" value={money(data.customer_debt)} warn={Number(data.customer_debt) > 0} to="/debts" />
             <Kpi label="Tədarükçülərə borc" value={money(data.supplier_debt)} warn={Number(data.supplier_debt) > 0} />
           </div>
 
@@ -57,11 +59,31 @@ export default function DashboardPage() {
   );
 }
 
-function Kpi({ label, value, accent, warn }: { label: string; value: string; accent?: boolean; warn?: boolean }) {
-  return (
-    <div className={`kpi ${accent ? "kpi-accent" : ""} ${warn ? "kpi-warn" : ""}`}>
+function Kpi({
+  label,
+  value,
+  accent,
+  warn,
+  to,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+  warn?: boolean;
+  to?: string;
+}) {
+  const body = (
+    <>
       <span className="muted">{label}</span>
       <strong>{value}</strong>
-    </div>
+    </>
+  );
+  const cls = `kpi ${accent ? "kpi-accent" : ""} ${warn ? "kpi-warn" : ""}`;
+  return to ? (
+    <Link to={to} className={`${cls} kpi-link`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
   );
 }

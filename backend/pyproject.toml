@@ -22,5 +22,5 @@ markers = [
 addopts = "-ra"
 
 [tool.coverage.run]
-source = ["accounts", "customers", "warehouse", "orders", "core"]
+source = ["accounts", "customers", "warehouse", "orders", "payments", "reports", "core"]
 omit = ["*/migrations/*", "*/admin.py", "*/management/*"]

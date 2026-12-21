@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from accounts.permissions import IsAdmin
 from orders.models import Order
 from orders.services import revenue_and_profit
+from payments import services as payments
 from warehouse import services as warehouse
 from warehouse.serializers import ProductSerializer
 
@@ -39,6 +40,8 @@ def dashboard(request):
             "month_profit": str(profit),
             "stock_value": str(warehouse.stock_value()),
             "supplier_debt": str(warehouse.total_supplier_debt()),
+            "customer_debt": str(payments.total_customer_debt()),
+            "month_collected": str(payments.collected_since(month_start)),
             "low_stock": ProductSerializer(warehouse.low_stock_products(), many=True).data,
         }
     )

@@ -12,6 +12,8 @@ const ADMIN_LINKS: NavItem[] = [
   { to: "/", label: "Panel", end: true },
   { to: "/orders", label: "Sifarişlər" },
   { to: "/customers", label: "Müştərilər" },
+  { to: "/debts", label: "Müştəri borcları" },
+  { to: "/reports", label: "Hesabatlar" },
   { to: "/products", label: "Anbar" },
   { to: "/purchases", label: "Alışlar (qaimə)" },
   { to: "/suppliers", label: "Tədarükçülər" },

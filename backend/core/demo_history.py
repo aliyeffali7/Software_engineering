@@ -16,6 +16,9 @@ from django.utils import timezone
 
 from customers.models import Customer
 from orders import services as orders
+from orders.models import Order
+from payments import services as payments
+from payments.models import CustomerPayment
 from warehouse import services as warehouse
 from warehouse.models import Product, Purchase, Supplier
 
@@ -188,6 +191,7 @@ class History:
         self.products = {}
         self.cost = {}
         self.unpaid = []
+        self.owing = []  # completed orders the customer has not fully paid yet
         self.invoice_no = 100
 
     # ---------------------------------------------------------------- helpers
@@ -330,7 +334,45 @@ class History:
                 orders.reopen(order.pk, self.admin)
                 orders.add_service(order.pk, "Əlavə yoxlanış", D(10))
                 orders.complete(order.pk)
+            self.take_payment(order, first=True)
         return order
+
+    # ---------------------------------------------------------------- customer payments
+    def method(self):
+        return self.rng.choices(
+            [
+                CustomerPayment.Method.CASH,
+                CustomerPayment.Method.CARD,
+                CustomerPayment.Method.TRANSFER,
+            ],
+            weights=[55, 35, 10],
+        )[0]
+
+    def take_payment(self, order, first=False):
+        """Most customers pay in full at pick-up; some pay part now and the rest later (R9)."""
+        order = Order.objects.prefetch_related("services", "products", "payments").get(pk=order.pk)
+        _, _, debt, _ = payments.order_balance(order)
+        if debt <= 0:
+            return
+        roll = self.rng.random()
+        if first and roll < 0.1:
+            self.owing.append(order.pk)  # nothing paid yet
+            return
+        if first and roll < 0.22:
+            part = (debt * D(str(self.rng.choice([0.3, 0.5, 0.7])))).quantize(D("1"))
+            if part > 0:
+                payments.add_payment(order.pk, part, self.method(), user=self.admin)
+            self.owing.append(order.pk)
+            return
+        payments.add_payment(order.pk, debt, self.method(), user=self.admin)
+
+    def collect_debts(self, day):
+        for order_id in list(self.owing):
+            if self.rng.random() > 0.04:
+                continue
+            with at(self.moment(day, 10, 18)):
+                self.take_payment(Order.objects.get(pk=order_id))
+            self.owing.remove(order_id)
 
     # ---------------------------------------------------------------- run
     def run(self):
@@ -359,6 +401,7 @@ class History:
                 self.restock(day)
             if weekday == 4:
                 self.pay_debts(day)
+            self.collect_debts(day)
             busy = 1 + (day > 45) + (day > 120)
             for _ in range(self.rng.randint(busy - 1, busy + 1)):
                 # Orders from the last two working days are still in the garage.

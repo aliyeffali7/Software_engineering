@@ -21,3 +21,9 @@ export const statusClass: Record<string, string> = {
   COMPLETED: "badge badge-done",
   CANCELLED: "badge badge-cancel",
 };
+
+export const paymentClass: Record<string, string> = {
+  PAID: "badge badge-paid",
+  PARTIAL: "badge badge-partial",
+  UNPAID: "badge badge-unpaid",
+};

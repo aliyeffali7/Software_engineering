@@ -27,6 +27,8 @@ INSTALLED_APPS = [
     "customers",
     "warehouse",
     "orders",
+    "payments",
+    "reports",
     "core",
 ]
 

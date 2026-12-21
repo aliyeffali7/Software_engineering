@@ -85,3 +85,36 @@ def test_s9_many_parallel_requests_never_oversell():
     assert results.count("R1") == 3
     product.refresh_from_db()
     assert product.stock_quantity == 0
+
+
+def test_s15_two_parallel_payments_never_overpay(admin):
+    """Two cashiers take the full debt at the same moment: only one payment is saved."""
+    from payments import services as payments
+    from payments.models import CustomerPayment
+
+    customer = Customer.objects.create(full_name="C", phone="+994000000011")
+    order = orders.create_order(customer)
+    orders.add_service(order.pk, "Baxış", D("100"))
+    orders.complete(order.pk)
+
+    barrier = threading.Barrier(2)
+    results = []
+
+    def worker():
+        try:
+            barrier.wait()
+            payments.add_payment(order.pk, D("100"))
+            results.append("ok")
+        except RuleError as exc:
+            results.append(exc.rule)
+        finally:
+            connection.close()
+
+    threads = [threading.Thread(target=worker) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=20)
+
+    assert sorted(results) == ["R9", "ok"]
+    assert CustomerPayment.objects.filter(order=order).count() == 1

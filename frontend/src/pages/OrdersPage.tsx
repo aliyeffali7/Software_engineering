@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api, type Customer, type Order, type User } from "../api";
 import { useAuth } from "../auth";
 import { Empty, ErrorBox, PageHeader, useAction, useLoad } from "../components/ui";
-import { date, money, statusClass } from "../format";
+import { date, money, paymentClass, statusClass } from "../format";
 
 export default function OrdersPage() {
   const { user } = useAuth();
@@ -72,6 +72,9 @@ export default function OrdersPage() {
                   <td>{o.mechanic_name ?? "—"}</td>
                   <td>
                     <span className={statusClass[o.status]}>{o.status_label}</span>
+                    {o.payment && o.payment.status !== "PAID" && (
+                      <span className={paymentClass[o.payment.status]}> {o.payment.status_label}</span>
+                    )}
                   </td>
                   <td>{date(o.created_at)}</td>
                   <td className="num">{money(o.totals.total)}</td>

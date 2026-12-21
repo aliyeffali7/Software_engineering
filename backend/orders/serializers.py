@@ -1,7 +1,10 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 
 from accounts.models import User
 from customers.models import Customer
+from payments import rules as payment_rules
 from warehouse.models import Product
 
 from .models import Order, OrderProduct, OrderService
@@ -41,6 +44,7 @@ class OrderSerializer(serializers.ModelSerializer):
     services = OrderServiceSerializer(many=True, read_only=True)
     products = OrderProductSerializer(many=True, read_only=True)
     totals = serializers.SerializerMethodField()
+    payment = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -63,10 +67,25 @@ class OrderSerializer(serializers.ModelSerializer):
             "services",
             "products",
             "totals",
+            "payment",
         ]
 
     def get_mechanic_name(self, obj):
         return str(obj.mechanic) if obj.mechanic else None
+
+    def get_payment(self, obj):
+        """R9. Only a completed order has a balance; open and cancelled ones owe nothing."""
+        if obj.status != Order.Status.COMPLETED:
+            return None
+        total = totals(obj).total
+        paid = sum((p.amount for p in obj.payments.all()), Decimal("0"))
+        status = payment_rules.payment_status(total, paid)
+        return {
+            "paid": str(paid),
+            "debt": str(payment_rules.order_debt(total, paid)),
+            "status": status,
+            "status_label": payment_rules.STATUS_LABELS[status],
+        }
 
     def get_totals(self, obj):
         t = totals(obj)
