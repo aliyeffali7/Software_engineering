@@ -6,8 +6,8 @@ Kiçik avtoservis üçün veb sistem: **müştərilər**, **anbar (FIFO partiyal
 
 | Sənəd | Nə var |
 |---|---|
-| [`docs/requirements.md`](docs/requirements.md) | Biznes qaydaları R1–R8, user story-lər US-1…US-10, Given–When–Then ssenariləri S1–S11, qayda → kod → test xəritəsi |
-| [`docs/adr/`](docs/adr) | ADR-001 modul monolit · ADR-002 texnologiya · ADR-003 FIFO + ledger · ADR-004 paralellik |
+| [`docs/requirements.md`](docs/requirements.md) | Biznes qaydaları R1–R10, user story-lər US-1…US-15, Given–When–Then ssenariləri S1–S17, qayda → kod → test xəritəsi |
+| [`docs/adr/`](docs/adr) | ADR-001 modul monolit · ADR-002 texnologiya · ADR-003 FIFO + ledger · ADR-004 paralellik · ADR-005 ödəniş və hesabat modulları |
 | [`docs/c4.md`](docs/c4.md) | C4 diaqramları (kontekst, konteynerlər, komponentlər) + əsas axının ardıcıllıq diaqramı |
 | [`docs/team-workflow.md`](docs/team-workflow.md) | Branch, PR, kod icmalı qaydaları və iş bölgüsü |
 | [`docs/cixis-metni.md`](docs/cixis-metni.md) | Çıxış mətni və komanda bölgüsü (PDF: `docs/Servo_Lite_Cixis_Metni.pdf`) |
@@ -68,7 +68,7 @@ npm run dev        # /api sorğuları avtomatik localhost:8000-ə gedir
 cd backend
 pytest tests/unit                 # bazasız, saf qayda testləri (millisaniyələr)
 pytest                            # hamısı: unit + inteqrasiya + S9 paralellik (PostgreSQL lazımdır)
-pytest --cov                      # örtük hesabatı (~94%)
+pytest --cov                      # örtük hesabatı (~95%)
 
 cd frontend
 npm test                          # Vitest
@@ -80,9 +80,9 @@ docker compose run --rm backend pytest
 
 | | Say |
 |---|---|
-| Backend testləri | 68 (40 unit + 28 inteqrasiya, o cümlədən 2 paralellik testi) |
-| Frontend testləri | 11 |
-| Backend örtüyü | ~94% (CI-da minimum 85%) |
+| Backend testləri | 99 (62 unit + 37 inteqrasiya, o cümlədən 3 paralellik testi) |
+| Frontend testləri | 16 |
+| Backend örtüyü | ~95% (CI-da minimum 85%) |
 
 ## Kodun keyfiyyəti
 
@@ -108,11 +108,17 @@ backend/
   orders/          # sifariş, xidmət, hissə, tamamlama
     rules.py       #   ← saf qaydalar: R4, R5, R8
     services.py
+  payments/        # müştəri ödənişləri, borc, borclular
+    rules.py       #   ← saf qaydalar: R9
+    services.py    #   ← sifariş sətrini kilidləyir (S15)
+  reports/         # aylıq gəlir/mənfəət, top hissələr, ustalar
+    rules.py       #   ← saf qaydalar: R10
   core/            # /health, panel, RuleError formatı
   tests/unit/          # bazasız qayda testləri
-  tests/integration/   # HTTP + PostgreSQL testləri, test_concurrency.py (S9)
+  tests/integration/   # HTTP + PostgreSQL testləri, test_concurrency.py (S9, S15)
 frontend/
-  src/pages/       # Login, Panel, Sifarişlər, Sifariş, Müştərilər, Anbar, Alışlar, Tədarükçülər, Ustalar
+  src/pages/       # Login, Panel, Sifarişlər, Sifariş, Müştərilər, Anbar, Alışlar, Tədarükçülər, Ustalar, Müştəri borcları, Hesabatlar
+  src/components/charts.tsx  # SVG qrafiklər (sütun, zolaq), tooltip, cədvəl görünüşü
   src/api.ts       # axios, JWT, xəta mesajları ("R1: ...")
 docs/              # tələblər, ADR, C4, PDF, təqdimat
 .github/           # CI, PR şablonu
@@ -131,7 +137,10 @@ docker-compose.yml
 | R6 | Tədarükçü borcu, artıq ödəniş olmaz | `warehouse/rules.py#check_debt_payment` | S8 |
 | R7 | İstifadə olunmuş alış ləğv edilmir | `warehouse/rules.py#check_can_cancel_purchase` | S10 |
 | R8 | Usta yalnız öz sifarişini görür, xərcləri görmür | `orders/rules.py#can_view_order`, `hide_costs` | S11 |
+| R9 | Ödəniş yalnız tamamlanmış sifarişə, ≤ borc; ödənişli sifariş açılmır | `payments/rules.py#check_payment`, `orders/rules.py#check_can_reopen` | S12, S13, S14 |
+| R10 | Hesabat: yalnız tamamlanmış sifarişlər, 1–24 ay | `reports/rules.py#check_months`, `monthly` | S16, S17 |
 | S9 | Paralel sorğular | `warehouse/services.py#_lock_product` (`SELECT … FOR UPDATE`) + DB CHECK | `tests/integration/test_concurrency.py` |
+| S15 | Paralel ödənişlər | `payments/services.py#add_payment` (sifariş sətri `FOR UPDATE`) | `test_s15_two_parallel_payments_never_overpay` |
 
 Qayda pozulanda API belə cavab verir: `{"rule": "R1", "detail": "..."}`. Frontend bunu "R1: ..." kimi göstərir.
 
@@ -141,4 +150,4 @@ Qayda pozulanda API belə cavab verir: `{"rule": "R1", "detail": "..."}`. Fronte
 
 ## Layihənin mənşəyi
 
-Bu layihə komanda üzvünün real işləyən avtoservis CRM-inin (Servo) ideyası və domen məntiqi əsasında **sıfırdan, kiçildilmiş formada** yazılıb. Real məhsulun kodu və müştəri məlumatları bu repoda yoxdur. Fərqlər: SQLite əvəzinə PostgreSQL, qaydalar saf funksiyalara çıxarılıb, maliyyə və usta maaşı modulları çıxarılıb.
+Bu layihə komanda üzvünün real işləyən avtoservis CRM-inin (Servo) ideyası və domen məntiqi əsasında **sıfırdan, kiçildilmiş formada** yazılıb. Real məhsulun kodu və müştəri məlumatları bu repoda yoxdur. Fərqlər: SQLite əvəzinə PostgreSQL, qaydalar saf funksiyalara çıxarılıb, tam maliyyə və usta maaşı modulları çıxarılıb, əvəzində sadə müştəri ödənişləri və hesabat modulu var.

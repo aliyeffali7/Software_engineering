@@ -14,6 +14,8 @@ Bir Django layihəsi, içində ayrı modullar (Django app-ları):
 | `customers` | Müştərilər və maşınları |
 | `warehouse` | Məhsullar, partiyalar, alışlar, ledger, tədarükçü borcu |
 | `orders` | Sifarişlər, xidmətlər, hissə sətirləri, tamamlanma |
+| `payments` | Müştəri ödənişləri, sifariş borcu, borclular siyahısı (ADR-005) |
+| `reports` | Aylıq gəlir/mənfəət, ən çox satılan hissələr, ustalar (ADR-005) |
 | `core` | `/health`, panel, ümumi xəta formatı |
 
 **Sərhəd qaydası:** modul başqa modulun cədvəlinə birbaşa yazmır. `orders` anbara yalnız `warehouse.services.take_stock()` və `return_stock()` vasitəsilə toxunur. `StockMovement.order_product_id` xarici açar (FK) deyil, adi rəqəmdir: anbar modulu sifariş cədvəllərini tanımır.

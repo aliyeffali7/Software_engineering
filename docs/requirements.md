@@ -1,7 +1,7 @@
 # Tələblər: biznes qaydaları, user story-lər, ssenarilər
 
 **Layihə:** Servo Lite — avtoservis idarəetmə sistemi
-**Çətin hissə:** anbar və sifariş: FIFO maya dəyəri, stok limiti, eyni anda gələn sorğular, sifarişin kilidlənməsi, tədarükçü borcu.
+**Çətin hissə:** anbar və sifariş: FIFO maya dəyəri, stok limiti, eyni anda gələn sorğular, sifarişin kilidlənməsi, tədarükçü və müştəri borcu, düzgün hesabatlar.
 
 > Qaydalardakı rəqəmlər və davranışlar komandanın qəbul etdiyi fərziyyələrdir. Hər qaydanın kodda yeri və testi aşağıdakı cədvəldə göstərilib.
 
@@ -16,17 +16,19 @@ Kiçik avtoservisin gündəlik işi:
 - **Sifariş:** müştərinin maşını üçün iş sifarişi açılır, ustaya təyin olunur. Sifarişə **xidmətlər** (əmək) və **hissələr** (anbardan) yazılır.
 - Hissə sifarişə yazılanda anbardan çıxır, **maya dəyəri FIFO ilə** hesablanır, yəni ən köhnə partiya birinci gedir.
 - Sifariş tamamlananda **mənfəət** = müştərinin ödədiyi − hissələrin FIFO maya dəyəri.
+- **Müştəri ödənişləri:** tamamlanmış sifariş bir dəfəyə və ya hissə-hissə ödənilir (nağd, kart, köçürmə). Ödənilməyən hissə müştəri borcudur.
+- **Hesabatlar:** aylıq gəlir, mənfəət və yığılan ödəniş, ən çox satılan hissələr, ustaların tamamladığı sifarişlər.
 
 **Rollar:**
 
 | Rol | Nə edə bilər |
 |---|---|
-| Rəhbər (ADMIN) | Hər şey: müştəri, anbar, alış, tədarükçü, usta, bütün sifarişlər, mənfəət |
-| Usta (MECHANIC) | Yalnız ona təyin olunan sifarişləri görür, onlara xidmət və hissə yaza bilər. Alış qiymətini və mənfəəti görmür |
+| Rəhbər (ADMIN) | Hər şey: müştəri, anbar, alış, tədarükçü, usta, bütün sifarişlər, mənfəət, ödənişlər, borclar, hesabatlar |
+| Usta (MECHANIC) | Yalnız ona təyin olunan sifarişləri görür, onlara xidmət və hissə yaza bilər. Alış qiymətini, mənfəəti, ödənişləri və hesabatları görmür |
 
 ---
 
-## 2. Biznes qaydaları (R1–R8)
+## 2. Biznes qaydaları (R1–R10)
 
 | № | Qayda |
 |---|---|
@@ -38,6 +40,8 @@ Kiçik avtoservisin gündəlik işi:
 | **R6** | **Tədarükçü borcu.** Alışın ödənilməmiş hissəsi tədarükçüyə borcdur (borc = qaimə məbləği − ödənilən). Ödəniş müsbət olmalıdır və qalan borcdan çox ola bilməz. |
 | **R7** | **Alışın ləğvi.** Alış yalnız onun məhsullarından **heç biri istifadə olunmayıbsa** ləğv edilə bilər (partiyada qalan = gələn). Ləğv edilmiş alış yenidən ləğv olunmur. |
 | **R8** | **Usta görünüşü.** Usta yalnız ona təyin olunan sifarişləri görür. Başqasının sifarişi üçün 404 alır. API ustaya alış qiyməti, maya dəyəri və mənfəət sahələrini **heç vaxt** göndərmir. |
+| **R9** | **Müştəri ödənişi.** Ödəniş yalnız **tamamlanmış** sifarişə qəbul olunur, 0-dan böyük olmalıdır və sifarişin qalan borcundan (yekun − ödənilən) çox ola bilməz. Borcu qalan sifariş "ödənilib" sayılmır (vəziyyət: ödənilməyib / qismən / ödənilib). Ödənişi olan sifarişi yenidən açmaq olmaz, yoxsa yekun ödənilən məbləğdən aşağı düşə bilər. |
+| **R10** | **Hesabat.** Hesabata yalnız **tamamlanmış** sifarişlər düşür (açıq və ləğv edilmiş yox). Ay sifarişin tamamlanma tarixinə görə (Bakı vaxtı) sayılır. Gəlir = endirimdən sonrakı yekun, mənfəət = gəlir − FIFO maya dəyəri (R2). Hesabat dövrü 1 ilə 24 ay arasındadır. Ödənişlər, hesabatlar və borclar yalnız rəhbərə görünür. |
 
 ---
 
@@ -77,11 +81,27 @@ Kiçik avtoservisin gündəlik işi:
 **US-9. Usta öz işlərini görür.** Usta olaraq yalnız mənə təyin olunan sifarişləri görmək istəyirəm.
 - Alış qiymətləri və mənfəət görünmür (R8).
 
-**US-10. Panel (dashboard).** Rəhbər olaraq bu ayın gəlirini, mənfəətini, anbarın dəyərini, tədarükçü borcunu və azalan məhsulları bir yerdə görmək istəyirəm.
+**US-10. Panel (dashboard).** Rəhbər olaraq bu ayın gəlirini, mənfəətini, yığılan ödənişi, anbarın dəyərini, müştəri və tədarükçü borcunu və azalan məhsulları bir yerdə görmək istəyirəm.
+
+**US-11. Müştəridən ödəniş almaq.** Rəhbər olaraq tamamlanmış sifarişin pulunu bir dəfəyə və ya hissə-hissə qəbul etmək istəyirəm.
+- Ödəniş üsulu seçilir: nağd, kart, köçürmə.
+- Sifarişdə yekun, ödənilən, borc və vəziyyət görünür (R9).
+- Borcdan çox ödəniş və açıq sifarişə ödəniş rədd olunur (R9).
+
+**US-12. Müştəri borcları.** Rəhbər olaraq kimin nə qədər borclu olduğunu görmək istəyirəm.
+- Siyahıda tam ödənilməmiş bütün tamamlanmış sifarişlər, ən köhnəsi birinci.
+- Ümumi borc və borclu sifariş sayı göstərilir.
+
+**US-13. Aylıq hesabat.** Rəhbər olaraq son 3, 6 və ya 12 ayın gəlirini, mənfəətini, yığılan ödənişini və sifariş sayını qrafikdə və cədvəldə görmək istəyirəm (R10).
+
+**US-14. Ən çox satılan hissələr.** Rəhbər olaraq hansı hissələrin daha çox satıldığını görmək istəyirəm ki, alışı planlaşdırım.
+- Say, satış məbləği və mənfəət göstərilir.
+
+**US-15. Ustaların işi.** Rəhbər olaraq dövr ərzində hər ustanın neçə sifariş tamamladığını və nə qədər işçilik gəliri gətirdiyini görmək istəyirəm.
 
 ---
 
-## 4. Given–When–Then ssenariləri (S1–S11)
+## 4. Given–When–Then ssenariləri (S1–S17)
 
 **S1. Stok çatmır (R1)**
 - *Given:* "Yağ filtri"ndən anbarda 5 ədəd var.
@@ -139,6 +159,37 @@ Kiçik avtoservisin gündəlik işi:
 - *When:* Rəşad sifarişlər siyahısını və Aynurun sifarişini açır.
 - *Then:* siyahıda yalnız öz sifarişi var; Aynurun sifarişi üçün **404**; öz sifarişində `cost_total`, `cost`, `profit` sahələri yoxdur.
 
+**S12. Hissə-hissə ödəniş və borc (R9)**
+- *Given:* tamamlanmış sifarişin yekunu 100 AZN-dir.
+- *When:* müştəri 60 AZN ödəyir, sonra 50 AZN ödəmək istəyir.
+- *Then:* borc 40 AZN, vəziyyət "qismən ödənilib"; 50 AZN rədd olunur (`rule: R9`); 40 AZN qəbul olunur və vəziyyət "ödənilib" olur.
+
+**S13. Açıq sifarişə ödəniş olmaz (R9)**
+- *Given:* sifariş hələ açıqdır.
+- *When:* ona ödəniş yazılmaq istənir.
+- *Then:* **409** (`rule: R9`).
+
+**S14. Ödənişi olan sifariş yenidən açılmır (R9)**
+- *Given:* tamamlanmış sifarişə 10 AZN ödənilib.
+- *When:* rəhbər onu yenidən açmaq istəyir.
+- *Then:* **409** (`rule: R9`).
+
+**S15. İki kassir son borcu eyni anda alır (R9, paralellik)**
+- *Given:* sifarişin borcu 100 AZN-dir.
+- *When:* iki sorğu eyni anda 100 AZN ödəniş yazmaq istəyir.
+- *Then:* yalnız biri qəbul olunur, digəri `R9` alır; sifarişdə bir ödəniş var.
+- *Necə:* sifariş sətri `SELECT … FOR UPDATE` ilə kilidlənir; bazada `amount > 0` CHECK məhdudiyyəti var.
+
+**S16. Hesabata yalnız tamamlanmış sifariş düşür (R10)**
+- *Given:* bu ay bir sifariş tamamlanıb (100 AZN xidmət + 3 filtr, FIFO maya 32 AZN), biri açıqdır (500 AZN), biri ləğv edilib (700 AZN).
+- *When:* aylıq hesabat açılır.
+- *Then:* bu ay 1 sifariş, gəlir 154 AZN, mənfəət 122 AZN; açıq və ləğv edilmiş sifarişlər sayılmır.
+
+**S17. Hesabat dövrü məhduddur (R10)**
+- *Given:* rəhbər hesabat açır.
+- *When:* 30 aylıq dövr istənir.
+- *Then:* rədd edilir (`rule: R10`).
+
 ---
 
 ## 5. Qayda → kod → test xəritəsi
@@ -154,5 +205,8 @@ Kiçik avtoservisin gündəlik işi:
 | R7 | `warehouse/rules.py#check_can_cancel_purchase`, `services.py#cancel_purchase` | S10 | `test_s10_*`, `test_r7_*` | unit + inteqrasiya |
 | R8 | `orders/rules.py#can_view_order`, `hide_costs`, `orders/views.py#visible_orders` | S11 | `test_r8_*`, `test_api.py::test_s11_*` | unit + inteqrasiya |
 | R1+R2 paralellik | `warehouse/services.py#_lock_product` (`select_for_update`) + DB CHECK | S9 | `tests/integration/test_concurrency.py` (2 və 6 paralel sorğu) | inteqrasiya (real PostgreSQL) |
+| R9 | `payments/rules.py#check_payment`, `payment_status`, `order_debt`, `orders/rules.py#check_can_reopen` | S12, S13, S14 | `tests/unit/test_payment_rules.py`, `tests/integration/test_payments_reports.py::test_s12_*`, `test_s13_*`, `test_s14_*` | unit + inteqrasiya |
+| R9 paralellik | `payments/services.py#add_payment` (`select_for_update`) + DB CHECK | S15 | `test_concurrency.py::test_s15_*` | inteqrasiya (real PostgreSQL) |
+| R10 | `reports/rules.py#check_months`, `monthly`, `top_products`, `mechanics`, `reports/services.py#completed_rows` | S16, S17 | `tests/unit/test_report_rules.py`, `test_payments_reports.py::test_s16_*`, `test_s17_*` | unit + inteqrasiya |
 
 **Niyə qaydalar saf funksiyadır?** `rules.py` fayllarındakı funksiyalar bazaya toxunmur: dəyər alır, dəyər qaytarır və ya `RuleError` atır. Ona görə bütün qaydalar `pytest tests/unit` ilə millisaniyələrdə, bazasız yoxlanır. `services.py` bazadan oxuyur, qaydanı çağırır və nəticəni bir tranzaksiyada yazır.
