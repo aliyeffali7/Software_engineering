@@ -26,15 +26,11 @@ Qaydalar:
 
 > Salam. Mən Alızadə Alıyam, layihəni komandamız adından təqdim edəcəm. Komandada beş nəfərik: Əliyev Raul, Quliyev Şahin, Fətəliyev Sakif, Əliyev Tural və mən. Layihəmizin adı Servo Lite-dır. Bu, kiçik avtoservisin müştərilərini, anbarını və iş sifarişlərini idarə edən veb sistemdir.
 
-### Slayd 2 — Komanda: kim nəyi yazıb
-
-> İşi belə bölmüşük. Raul anbarı və FIFO hesablamasını yazıb. Şahin paralel sorğuların qorunmasını, bazanı və Docker-i qurub. Sakif müştəri ödənişləri və borc modulunu, Tural isə hesabatları və qrafikləri yazıb. Mən sifarişləri, rolları, bütün veb interfeysi, testləri və CI-ı yazmışam, hissələri bir-birinə bağlamışam. Hər modulun öz qaydaları və testləri var, ona görə hər kəs öz hissəsi üzərində ayrıca işləyə bildi.
-
-### Slayd 3 — Sistem nə edir
+### Slayd 2 — Sistem nə edir
 
 > Sistemin üç əsas hissəsi var. Birincisi müştərilərdir: müştərini və maşınını qeyd edirik, ad, telefon və nömrə ilə axtarırıq. İkincisi anbardır: hissələr tədarükçüdən qaimə ilə gəlir, partiyalarla saxlanılır, tədarükçüyə borc izlənir. Üçüncüsü sifarişlərdir: maşın servisə gəlir, ustaya iş təyin olunur, xidmət və hissə əlavə edilir, sonda mənfəət hesablanır. Üstəlik müştərinin ödənişlərini və borcunu izləyirik, aylıq hesabat çıxarırıq. Sistemdə iki rol var: rəhbər hər şeyi görür, usta isə yalnız öz işlərini görür.
 
-### Slayd 4 — 10 biznes qaydası
+### Slayd 3 — 10 biznes qaydası
 
 > Layihənin çətin hissəsi sadə əlavə et-sil əməliyyatları deyil, bu 10 qaydadır. Ən çətini anbarla sifarişin birgə işidir.
 >
@@ -51,14 +47,14 @@ Qaydalar:
 >
 > Hər qaydanın kodda yeri və testi var. Hansı qaydanın harada yazıldığını və hansı testin onu yoxladığını tələblər sənədində cədvəl şəklində vermişik.
 
-### Slayd 5 — FIFO nümunəsi
+### Slayd 4 — FIFO nümunəsi
 
 > Bu hissəni Raul yazıb. Eyni yağ filtrini müxtəlif vaxtlarda müxtəlif qiymətə alırıq: əvvəl 10 manata, sonra 12 manata. Tək bir alış qiyməti saxlasaq, mənfəət yanlış çıxar. Ona görə hər alışı ayrıca partiya kimi saxlayırıq.
 >
 > Sifarişə 3 filtr yazılanda sistem əvvəl köhnə partiyadan 2 ədədi 10 manata, sonra yeni partiyadan 1 ədədi 12 manata götürür. Maya dəyəri 32 manat olur. 3 filtri 54 manata satmışıq, deməli mənfəət 22 manatdır. Bu nümunə testlərimizdə də var.
 
 
-### Slayd 6 — S9: eyni anda iki sorğu
+### Slayd 5 — S9: eyni anda iki sorğu
 
 > Bu hissəni Şahin qurub. Anbarda son 1 hissə qalıb və iki usta onu eyni saniyədə istəyir. Diqqət etməsək, hər ikisi alar və anbarda qalıq mənfi olar.
 >
@@ -68,20 +64,20 @@ Qaydalar:
 
 Bu slayd ən güclü slayddır. Yavaş və aydın danış.
 
-### Slayd 7 — Arxitektura (C4, səviyyə 2)
+### Slayd 6 — Arxitektura (C4, səviyyə 2)
 
 > Sistem üç konteynerdən ibarətdir: React frontend nginx ilə, Django REST API və PostgreSQL bazası. Hamısı bir əmrlə qalxır: `docker compose up`.
 >
 > Mikroservis seçmədik, çünki anbardan hissə çıxarmaq və sifarişə yazmaq bir tranzaksiya olmalıdır. Mikroservisdə bu çox mürəkkəbləşərdi. Bu qərarı ADR-001-də yazmışıq. SQLite yox, PostgreSQL seçdik, çünki SQLite sətir kilidi vermir. Bu da ADR-002-dədir.
 
-### Slayd 8 — Modullar və qatlar (C4, səviyyə 3)
+### Slayd 7 — Modullar və qatlar (C4, səviyyə 3)
 
 > Backend-də 6 modul var: hesablar, müştərilər, anbar, sifarişlər, ödənişlər və hesabatlar. Hər modulda üç qat var. Views sorğunu qəbul edir. Services tranzaksiyanı və kilidi idarə edir. Rules isə saf qaydalardır, bazaya toxunmurlar, ona görə 62 unit test bir saniyədən az vaxtda işləyir.
 >
 > Sifariş modulu anbara birbaşa toxunmur. O, anbara yalnız iki funksiya ilə müraciət edir: `take_stock` və `return_stock`.
 
 
-### Slayd 9 — Müştəri ödənişləri və borc
+### Slayd 8 — Müştəri ödənişləri və borc
 
 > Bu modulu Sakif yazıb. Sifariş tamamlanandan sonra müştəri pulu bir dəfəyə və ya hissə-hissə ödəyə bilər. Hər ödəniş ayrıca yazılır: məbləğ, üsul (nağd, kart, köçürmə) və kim qəbul edib. Sifarişin üç vəziyyəti var: ödənilməyib, qismən ödənilib, ödənilib.
 >
@@ -90,7 +86,7 @@ Bu slayd ən güclü slayddır. Yavaş və aydın danış.
 > İki vacib hal da var. Ödənişi olan sifarişi yenidən açmaq olmaz, çünki pul artıq alınıb. Və iki nəfər eyni sifarişə eyni anda ödəniş yazsa, sifariş sətri kilidlənir, ikinci ödəniş borcu yenidən yoxlayır. Bunu paralel testlə sübut etmişik. Rəhbər bütün borcluları ayrıca səhifədə görür.
 
 
-### Slayd 10 — Hesabatlar
+### Slayd 9 — Hesabatlar
 
 > Bu modulu Tural yazıb. Rəhbər üçün hesabat səhifəsi düzəltdik. Orada ay-ay gəlir, mənfəət və yığılan ödənişlər görünür. Bundan başqa, ən çox satılan hissələr və hər ustanın gördüyü iş var.
 >
@@ -99,31 +95,35 @@ Bu slayd ən güclü slayddır. Yavaş və aydın danış.
 > Qrafiki heç bir kitabxana olmadan, SVG ilə özümüz çəkdik. Siçanı sütunun üstünə gətirəndə dəqiq rəqəm çıxır, altında eyni məlumat cədvəl şəklində də var.
 
 
-### Slayd 11 — Sifariş ekranı
+### Slayd 10 — Sifariş ekranı
 
 > Qayda pozulanda istifadəçi qaydanın nömrəsini görür. Məsələn, 9 əyləc bəndi istənir, anbarda isə 4 var. Sistem R1 xətası verir və anbar dəyişmir. Hissə yazılanda maya dəyəri FIFO ilə hesablanır. "Qaytar" düyməsi basılanda hissə götürüldüyü partiyaya geri qayıdır.
 
-### Slayd 12 — Usta görünüşü
+### Slayd 11 — Usta görünüşü
 
 > Usta yalnız öz sifarişlərini görür. Alış qiyməti və mənfəət ona ümumiyyətlə göndərilmir. Bu, sadəcə ekranda gizlədilmir, serverdə silinir. Çünki ekranda gizlətsək, API-ni birbaşa çağırıb yenə görmək olardı.
 >
 > Usta başqa ustanın sifarişini açmağa çalışsa, "tapılmadı", yəni 404 cavabı alır. Tamamlanmış sifarişi də yenidən aça bilmir, bunu yalnız rəhbər edə bilər.
 
 
-### Slayd 13 — Testlər
+### Slayd 12 — Testlər
 
 > Backend-də 99 test var: 62 unit test və 37 inteqrasiya testi. Kodun 95%-i testlə yoxlanır, CI-da minimum 85% tələb olunur. Frontend-də 16 test var.
 >
 > Hər qayda üçün ən azı bir unit test və bir API testi yazmışıq. Test adları ssenarinin nömrəsini göstərir, məsələn `test_s9_...`. Demo bazasının da düzgünlüyünü ayrıca testlə yoxlayırıq.
 
-### Slayd 14 — CI/CD
+### Slayd 13 — CI/CD
 
 > Hər pull request-də GitHub Actions avtomatik işləyir. Əvvəl kodun stilini yoxlayır, sonra bütün testləri işlədir və örtüyü ölçür. Semgrep kodda təhlükəsizlik səhvlərini axtarır. Sonra Docker image-ləri qurulur və Trivy onlarda zəif kitabxanaları yoxlayır. Bir addım yıxılsa, kod `main`-ə düşə bilməz.
 
-### Slayd 15 — ADR-lər
+### Slayd 14 — ADR-lər
 
 > Vacib qərarları ADR şəklində yazmışıq. Beş ADR var: modul monolit, texnologiya seçimi, FIFO partiyaları, paralel sorğuların idarəsi və ödəniş-hesabat modulları. Hər birində problemi, seçdiyimiz həlli və imtina etdiyimiz variantları səbəbi ilə göstərmişik.
 
+
+### Slayd 15 — Komanda: kim nəyi yazıb
+
+> Sonda işin necə bölündüyünü göstərim. Raul anbarı və FIFO hesablamasını yazıb. Şahin paralel sorğuların qorunmasını, bazanı və Docker-i qurub. Sakif müştəri ödənişləri və borc modulunu, Tural isə hesabatları və qrafikləri yazıb. Mən sifarişləri, rolları, bütün veb interfeysi, testləri və CI-ı yazmışam, hissələri bir-birinə bağlamışam. Hər modulun öz qaydaları və testləri var, ona görə hər kəs öz hissəsi üzərində ayrıca işləyə bildi.
 
 ### Slayd 16 — Nəticə
 
