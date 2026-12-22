@@ -1,6 +1,6 @@
 # Servo Lite: çıxış mətni və iş bölgüsü
 
-Komanda: **Alızadə Alı · Əliyev Raul · Quliyev Şahin · Fətəliyev Sakif · Əliyev Tural**
+Komanda: **Alızadə Alı · Əliyev Raul · Quliyev Şahin · Ülvi · Əliyev Tural**
 
 Çıxışı və canlı demonu **Alızadə Alı tək edir** (~16 dəqiqə), sonra suallar. Layihənin kodu isə 5 nəfər arasında bölünüb: kim hansı hissəni yazıb, aşağıdakı cədvəldədir. Müəllim sual verəndə hər üzv öz hissəsini izah edə bilməlidir.
 
@@ -13,7 +13,7 @@ Sayt: http://13.140.176.82:8090 · API sənədi: http://13.140.176.82:8091/docs
 | **Alızadə Alı** (komanda rəhbəri) | Sifarişlər, rollar və giriş, bütün frontend, testlər, CI/CD, demo baza | `orders/*`, `accounts/*`, `frontend/src/*`, `tests/integration/test_api.py`, `.github/workflows/ci.yml`, `core/demo_history.py` | R4, R5, R8 · US-5…US-10 · S4–S7, S11 · README |
 | **Əliyev Raul** | Anbar: məhsul, partiya, FIFO, alış, tədarükçü borcu | `warehouse/rules.py`, `warehouse/services.py`, `warehouse/views.py`, `tests/unit/test_warehouse_rules.py` | R1, R2, R3, R6, R7 · S1–S3, S8, S10 · ADR-003 |
 | **Quliyev Şahin** | Paralel sorğular, baza, Docker, arxitektura | `tests/integration/test_concurrency.py`, `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, `customers/*` | S9 · ADR-001, ADR-002, ADR-004 · C4 diaqramları |
-| **Fətəliyev Sakif** | Müştəri ödənişləri və borc | `payments/*`, `tests/unit/test_payment_rules.py`, `frontend/src/pages/DebtsPage.tsx`, sifarişdəki ödəniş paneli | R9 · US-11…US-13 · S12–S15 · ADR-005 (ödəniş) |
+| **Ülvi** | Müştəri ödənişləri və borc | `payments/*`, `tests/unit/test_payment_rules.py`, `frontend/src/pages/DebtsPage.tsx`, sifarişdəki ödəniş paneli | R9 · US-11…US-13 · S12–S15 · ADR-005 (ödəniş) |
 | **Əliyev Tural** | Hesabatlar və qrafiklər | `reports/*`, `tests/unit/test_report_rules.py`, `frontend/src/pages/ReportsPage.tsx`, `frontend/src/components/charts.tsx` | R10 · US-14, US-15 · S16, S17 · ADR-005 (hesabat) |
 
 Qaydalar:
@@ -24,7 +24,7 @@ Qaydalar:
 
 ### Slayd 1 — Başlıq
 
-> Salam. Mən Alızadə Alıyam, layihəni komandamız adından təqdim edəcəm. Komandada beş nəfərik: Əliyev Raul, Quliyev Şahin, Fətəliyev Sakif, Əliyev Tural və mən. Layihəmizin adı Servo Lite-dır. Bu, kiçik avtoservisin müştərilərini, anbarını və iş sifarişlərini idarə edən veb sistemdir.
+> Salam. Mən Alızadə Alıyam, layihəni komandamız adından təqdim edəcəm. Komandada beş nəfərik: Əliyev Raul, Quliyev Şahin, Ülvi, Əliyev Tural və mən. Layihəmizin adı Servo Lite-dır. Bu, kiçik avtoservisin müştərilərini, anbarını və iş sifarişlərini idarə edən veb sistemdir.
 
 ### Slayd 2 — Sistem nə edir
 
@@ -79,7 +79,7 @@ Bu slayd ən güclü slayddır. Yavaş və aydın danış.
 
 ### Slayd 8 — Müştəri ödənişləri və borc
 
-> Bu modulu Sakif yazıb. Sifariş tamamlanandan sonra müştəri pulu bir dəfəyə və ya hissə-hissə ödəyə bilər. Hər ödəniş ayrıca yazılır: məbləğ, üsul (nağd, kart, köçürmə) və kim qəbul edib. Sifarişin üç vəziyyəti var: ödənilməyib, qismən ödənilib, ödənilib.
+> Bu modulu Ülvi yazıb. Sifariş tamamlanandan sonra müştəri pulu bir dəfəyə və ya hissə-hissə ödəyə bilər. Hər ödəniş ayrıca yazılır: məbləğ, üsul (nağd, kart, köçürmə) və kim qəbul edib. Sifarişin üç vəziyyəti var: ödənilməyib, qismən ödənilib, ödənilib.
 >
 > Burada R9 qaydası işləyir. Ödəniş yalnız tamamlanmış sifarişə edilir, 0-dan böyük olmalıdır və borcdan çox ola bilməz. Ekranda görürsünüz: borc 63 manatdır, 70 manat yazanda sistem R9 xətası verir.
 >
@@ -123,7 +123,7 @@ Bu slayd ən güclü slayddır. Yavaş və aydın danış.
 
 ### Slayd 15 — Komanda: kim nəyi yazıb
 
-> Sonda işin necə bölündüyünü göstərim. Raul anbarı və FIFO hesablamasını yazıb. Şahin paralel sorğuların qorunmasını, bazanı və Docker-i qurub. Sakif müştəri ödənişləri və borc modulunu, Tural isə hesabatları və qrafikləri yazıb. Mən sifarişləri, rolları, bütün veb interfeysi, testləri və CI-ı yazmışam, hissələri bir-birinə bağlamışam. Hər modulun öz qaydaları və testləri var, ona görə hər kəs öz hissəsi üzərində ayrıca işləyə bildi.
+> Sonda işin necə bölündüyünü göstərim. Raul anbarı və FIFO hesablamasını yazıb. Şahin paralel sorğuların qorunmasını, bazanı və Docker-i qurub. Ülvi müştəri ödənişləri və borc modulunu, Tural isə hesabatları və qrafikləri yazıb. Mən sifarişləri, rolları, bütün veb interfeysi, testləri və CI-ı yazmışam, hissələri bir-birinə bağlamışam. Hər modulun öz qaydaları və testləri var, ona görə hər kəs öz hissəsi üzərində ayrıca işləyə bildi.
 
 ### Slayd 16 — Nəticə
 
@@ -188,7 +188,7 @@ Demo bazanı dəyişir. Növbəti çıxışdan əvvəl bazanı yenidən sıfırl
 - **CI nə yoxlayır?** Lint, testlər, minimum 85% örtük, Semgrep və Docker build ilə Trivy. Biri yıxılsa, `main`-ə birləşdirmək olmur.
 - **Testləri necə yazdınız?** Qaydalar üçün bazasız unit testlər, API üçün inteqrasiya testləri, S9 üçün real PostgreSQL ilə thread testi. Test adları ssenari nömrəsini daşıyır.
 
-**Fətəliyev Sakif (ödənişlər)**
+**Ülvi (ödənişlər)**
 - **Niyə ödəniş yalnız tamamlanmış sifarişə?** Açıq sifarişin cəmi hələ dəyişə bilər. Yekun məbləğ bəlli olmadan borcu düzgün hesablamaq olmur (R9).
 - **Borc necə hesablanır?** Sifarişin yekunundan (endirimdən sonra) bütün ödənişlərin cəmi çıxılır.
 - **İki nəfər eyni anda ödəsə nə olur?** Sifariş sətri `SELECT FOR UPDATE` ilə kilidlənir. İkinci ödəniş gözləyir, sonra yeni borcu görür. Artıq ödəniş olmur (S15).

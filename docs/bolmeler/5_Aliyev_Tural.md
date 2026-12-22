@@ -18,7 +18,7 @@ Servo Lite · müdafiəyə hazırlıq vərəqi
 | `frontend/src/pages/ReportsPage.tsx` | "Hesabatlar" səhifəsi: dövr seçimi, KPI-lar, qrafik, cədvəl, iki siyahı |
 | `frontend/src/components/charts.tsx` | Qrafiklər: `GroupedColumnChart` (sütunlar), `BarList` (zolaqlar), `Legend` |
 | `frontend/src/pages/ReportsPage.test.tsx` | Frontend testləri |
-| `docs/adr/ADR-005-odenis-hesabat.md` | Hesabat modulunun qərarı (Sakiflə birgə) |
+| `docs/adr/ADR-005-odenis-hesabat.md` | Hesabat modulunun qərarı (Ülvi ilə birgə) |
 
 ## 2. Sənin qaydan: R10
 

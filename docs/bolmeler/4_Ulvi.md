@@ -1,4 +1,4 @@
-# Fətəliyev Sakif — Müştəri ödənişləri və borc
+# Ülvi — Müştəri ödənişləri və borc
 
 Servo Lite · müdafiəyə hazırlıq vərəqi
 
