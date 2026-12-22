@@ -15,12 +15,22 @@ export default function CustomersPage() {
   );
   const [form, setForm] = useState(EMPTY);
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Customer | null>(null);
   const action = useAction();
+
+  function openForm(customer: Customer | null) {
+    setEditing(customer);
+    setForm(customer ?? EMPTY);
+    action.setError(null);
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" }); // the form opens above a long table
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (await action.run(() => api.post("/customers/", form))) {
-      setForm(EMPTY);
+    const { full_name, phone, car_brand, car_model, plate, note } = form;
+    const body = { full_name, phone, car_brand, car_model, plate, note };
+    if (await action.run(() => (editing ? api.patch(`/customers/${editing.id}/`, body) : api.post("/customers/", body)))) {
       setShowForm(false);
       reload();
     }
@@ -40,14 +50,14 @@ export default function CustomersPage() {
         subtitle={customers ? `${customers.length} müştəri` : undefined}
         actions={
           !showForm && (
-            <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+            <button className="btn btn-primary" onClick={() => openForm(null)}>
               <Plus size={16} /> Yeni müştəri
             </button>
           )
         }
       />
       {showForm && (
-      <FormCard title="Yeni müştəri" onClose={() => setShowForm(false)} onSubmit={submit} className="form-grid">
+      <FormCard title={editing ? `Müştərini düzəlt: ${editing.full_name}` : "Yeni müştəri"} onClose={() => setShowForm(false)} onSubmit={submit} className="form-grid">
         <ErrorBox message={action.error} />
         {field("full_name", "Ad, soyad", true)}
         {field("phone", "Telefon (unikal)", true)}
@@ -57,7 +67,7 @@ export default function CustomersPage() {
         {field("note", "Qeyd")}
         <div className="span-2">
           <button className="btn btn-primary" disabled={action.busy}>
-            Əlavə et
+            {editing ? "Yadda saxla" : "Əlavə et"}
           </button>
         </div>
       </FormCard>
@@ -77,6 +87,7 @@ export default function CustomersPage() {
                 <th>Telefon</th>
                 <th>Avtomobil</th>
                 <th>Nömrə</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -88,6 +99,11 @@ export default function CustomersPage() {
                     {c.car_brand} {c.car_model}
                   </td>
                   <td>{c.plate && <span className="plate">{c.plate}</span>}</td>
+                  <td className="actions">
+                    <button className="btn-link" onClick={() => openForm(c)} aria-label={`Düzəlt: ${c.full_name}`}>
+                      Düzəlt
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

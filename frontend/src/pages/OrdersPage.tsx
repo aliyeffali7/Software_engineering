@@ -5,8 +5,10 @@ import { api, type Customer, type Order, type User } from "../api";
 import { useAuth } from "../auth";
 import { Plus } from "lucide-react";
 
-import { Empty, ErrorBox, FormCard, PageHeader, SearchBox, useAction, useLoad } from "../components/ui";
+import { Empty, ErrorBox, FormCard, PageHeader, Pager, SearchBox, useAction, useLoad } from "../components/ui";
 import { date, money, paymentClass, statusClass } from "../format";
+
+const PAGE_SIZE = 50; // same as PAGE_SIZE in backend/orders/views.py
 
 export default function OrdersPage() {
   const { user } = useAuth();
@@ -15,16 +17,31 @@ export default function OrdersPage() {
   const [q, setQ] = useState("");
   const [showForm, setShowForm] = useState(false);
 
-  const [orders, error, reload] = useLoad(
-    () => api.get<Order[]>("/orders/", { params: { status: status || undefined, q: q || undefined } }).then((r) => r.data),
-    [status, q],
+  const [page, setPage] = useState(1);
+
+  const [result, error, reload] = useLoad(
+    () =>
+      api
+        .get<Order[]>("/orders/", { params: { status: status || undefined, q: q || undefined, page } })
+        .then((r) => ({ orders: r.data, total: Number(r.headers["x-total-count"] ?? r.data.length) })),
+    [status, q, page],
   );
+  const orders = result?.orders;
+
+  const search = (value: string) => {
+    setQ(value);
+    setPage(1);
+  };
+  const filter = (value: string) => {
+    setStatus(value);
+    setPage(1);
+  };
 
   return (
     <>
       <PageHeader
         title={isAdmin ? "Sifarişlər" : "Mənim sifarişlərim"}
-        subtitle={isAdmin ? undefined : "Yalnız sizə təyin olunan sifarişlər görünür (R8)"}
+        subtitle={isAdmin ? (result ? `${result.total} sifariş` : undefined) : "Yalnız sizə təyin olunan sifarişlər görünür (R8)"}
         actions={
           isAdmin &&
           !showForm && (
@@ -37,7 +54,7 @@ export default function OrdersPage() {
       {showForm && <NewOrderForm onCreated={reload} onClose={() => setShowForm(false)} />}
 
       <div className="toolbar">
-        <SearchBox placeholder="Nömrə, müştəri və ya sifariş №" value={q} onChange={setQ} />
+        <SearchBox placeholder="Nömrə, müştəri və ya sifariş №" value={q} onChange={search} />
         <div className="segmented" role="group" aria-label="Status">
           {[
             ["", "Hamısı"],
@@ -45,7 +62,7 @@ export default function OrdersPage() {
             ["COMPLETED", "Tamamlanıb"],
             ["CANCELLED", "Ləğv edilib"],
           ].map(([value, label]) => (
-            <button type="button" key={value} className={status === value ? "on" : ""} onClick={() => setStatus(value)} aria-pressed={status === value}>
+            <button type="button" key={value} className={status === value ? "on" : ""} onClick={() => filter(value)} aria-pressed={status === value}>
               {label}
             </button>
           ))}
@@ -95,6 +112,7 @@ export default function OrdersPage() {
           </table>
         )}
       </section>
+      {result && <Pager page={page} pageSize={PAGE_SIZE} total={result.total} onChange={setPage} />}
     </>
   );
 }
@@ -152,7 +170,7 @@ function NewOrderForm({ onCreated, onClose }: { onCreated: () => void; onClose: 
       </label>
       <label className="span-2">
         Şikayət
-        <input value={complaint} onChange={(e) => setComplaint(e.target.value)} placeholder="Məs.: əyləcdən səs gəlir" />
+        <input maxLength={500} value={complaint} onChange={(e) => setComplaint(e.target.value)} placeholder="Məs.: əyləcdən səs gəlir" />
       </label>
       <div className="span-2">
         <button className="btn btn-primary" disabled={busy}>

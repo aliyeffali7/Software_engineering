@@ -31,6 +31,15 @@ class ProductSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "stock_quantity", "is_low_stock"]
 
+    def update(self, instance, validated_data):
+        """Write only the edited columns: a full save() would put a stale
+        stock_quantity back if an order took parts at the same moment (R1)."""
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        instance.save(update_fields=list(validated_data))
+        instance.refresh_from_db()
+        return instance
+
     def get_is_low_stock(self, obj):
         return is_low_stock(obj.stock_quantity, obj.low_stock_threshold)
 
@@ -72,7 +81,7 @@ class PurchaseLineInputSerializer(serializers.Serializer):
 
 class PurchaseCreateSerializer(serializers.Serializer):
     supplier = serializers.PrimaryKeyRelatedField(queryset=Supplier.objects.all())
-    invoice_no = serializers.CharField(required=False, allow_blank=True, default="")
+    invoice_no = serializers.CharField(max_length=60, required=False, allow_blank=True, default="")
     paid_amount = serializers.DecimalField(max_digits=12, decimal_places=2, default=0)
     lines = PurchaseLineInputSerializer(many=True)
 
@@ -128,4 +137,4 @@ class AmountSerializer(serializers.Serializer):
 
 class WriteOffSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(min_value=1)
-    note = serializers.CharField(required=False, allow_blank=True, default="")
+    note = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")

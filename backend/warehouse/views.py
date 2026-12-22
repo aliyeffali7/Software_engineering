@@ -74,6 +74,14 @@ class ProductDetailView(generics.RetrieveUpdateAPIView):
     serializer_class = ProductSerializer
     queryset = Product.objects.all()
 
+    def update(self, request, *args, **kwargs):
+        code = request.data.get("code", "")
+        if code and Product.objects.filter(code=code).exclude(pk=kwargs["pk"]).exists():
+            return Response(
+                {"detail": "Bu kodla məhsul artıq var."}, status=status.HTTP_409_CONFLICT
+            )
+        return super().update(request, *args, **kwargs)
+
 
 class ProductBatchesView(APIView):
     permission_classes = [IsAdmin]
@@ -102,7 +110,7 @@ class MovementListView(generics.ListAPIView):
         qs = StockMovement.objects.select_related("product")
         product = self.request.query_params.get("product")
         if product:
-            qs = qs.filter(product_id=product)
+            qs = qs.filter(product_id=product) if product.isdecimal() else qs.none()
         return qs[:200]
 
 

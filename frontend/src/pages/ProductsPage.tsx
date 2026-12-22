@@ -17,12 +17,26 @@ export default function ProductsPage() {
   const [open, setOpen] = useState<number | null>(null);
   const [form, setForm] = useState(EMPTY);
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Product | null>(null);
   const action = useAction();
+
+  function openForm(product: Product | null) {
+    setEditing(product);
+    setForm(product ? { ...product, low_stock_threshold: String(product.low_stock_threshold) } : EMPTY);
+    action.setError(null);
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" }); // the form opens above a long table
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (await action.run(() => api.post("/warehouse/products/", form))) {
-      setForm(EMPTY);
+    const { name, code, sell_price, low_stock_threshold } = form;
+    const body = { name, code, sell_price, low_stock_threshold };
+    if (
+      await action.run(() =>
+        editing ? api.patch(`/warehouse/products/${editing.id}/`, body) : api.post("/warehouse/products/", body),
+      )
+    ) {
       setShowForm(false);
       reload();
     }
@@ -35,7 +49,7 @@ export default function ProductsPage() {
         subtitle="Hissələr partiyalarla saxlanılır, çıxış ən köhnə partiyadan olur (FIFO, R2)"
         actions={
           !showForm && (
-            <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+            <button className="btn btn-primary" onClick={() => openForm(null)}>
               <Plus size={16} /> Yeni məhsul
             </button>
           )
@@ -43,7 +57,7 @@ export default function ProductsPage() {
       />
 
       {showForm && (
-      <FormCard title="Yeni məhsul" onClose={() => setShowForm(false)} onSubmit={submit} className="form-grid">
+      <FormCard title={editing ? `Məhsulu düzəlt: ${editing.name}` : "Yeni məhsul"} onClose={() => setShowForm(false)} onSubmit={submit} className="form-grid">
         <ErrorBox message={action.error} />
         <label>
           Ad
@@ -59,11 +73,11 @@ export default function ProductsPage() {
         </label>
         <label>
           Azalma həddi
-          <input type="number" min="0" value={form.low_stock_threshold} onChange={(e) => setForm({ ...form, low_stock_threshold: e.target.value })} />
+          <input type="number" min="0" value={form.low_stock_threshold} onChange={(e) => setForm({ ...form, low_stock_threshold: e.target.value })} required />
         </label>
         <div className="span-2">
           <button className="btn btn-primary" disabled={action.busy}>
-            Əlavə et
+            {editing ? "Yadda saxla" : "Əlavə et"}
           </button>
           <span className="muted"> Stok yalnız alış (qaimə) ilə artır.</span>
         </div>
@@ -100,6 +114,9 @@ export default function ProductsPage() {
                       </span>
                     </td>
                     <td className="actions">
+                      <button className="btn-link" onClick={() => openForm(p)} aria-label={`Düzəlt: ${p.name}`}>
+                        Düzəlt
+                      </button>{" "}
                       <button className="btn-link" onClick={() => setOpen(open === p.id ? null : p.id)}>
                         {open === p.id ? "Gizlət" : "Partiyalar"}
                       </button>

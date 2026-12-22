@@ -37,3 +37,12 @@ class CustomerDetailView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAdmin]
     serializer_class = CustomerSerializer
     queryset = Customer.objects.all()
+
+    def update(self, request, *args, **kwargs):
+        phone = request.data.get("phone", "")
+        if phone and Customer.objects.filter(phone=phone).exclude(pk=kwargs["pk"]).exists():
+            return Response(
+                {"detail": "Bu telefon nömrəsi ilə müştəri artıq var."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return super().update(request, *args, **kwargs)

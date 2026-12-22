@@ -51,6 +51,7 @@ Kiçik avtoservisin gündəlik işi:
 - Ad, kod və satış qiyməti məcburidir.
 - Eyni kod ikinci dəfə əlavə olunarsa → **409**.
 - Yeni məhsulun stoku 0-dır; stok yalnız alışla artır.
+- Ad, kod, satış qiyməti və azalma həddi sonradan düzəldilə bilər; bu, stoka toxunmur.
 
 **US-2. Alış (qaimə) yazmaq.** Rəhbər olaraq tədarükçüdən gələn malı qeyd etmək istəyirəm.
 - Qaimədə ən azı bir sətir olur. Hər sətir yeni **partiya** yaradır və stoku artırır.
@@ -63,9 +64,12 @@ Kiçik avtoservisin gündəlik işi:
 **US-4. Müştəri qeydiyyatı.** Rəhbər olaraq müştərini və maşınını qeydə almaq istəyirəm.
 - Ad və telefon məcburidir, telefon unikaldır (təkrar → **409**).
 - Ad, telefon və ya dövlət nömrəsi ilə axtarış olur.
+- Müştəri məlumatı sonradan düzəldilə bilər.
 
 **US-5. Sifariş açmaq.** Rəhbər olaraq müştərinin maşını üçün sifariş açıb ustaya təyin etmək istəyirəm.
 - Maşın məlumatı müştəridən sifarişə köçürülür (sonra müştəri dəyişsə, köhnə sifariş öz maşınını saxlayır).
+- Sifariş açıq olduqca usta və şikayət dəyişdirilə bilər (R4).
+- Sifariş siyahısı səhifə-səhifə göstərilir (50 sifariş), köhnə sifarişlər də açılır.
 
 **US-6. Sifarişə xidmət və hissə yazmaq.** Usta/rəhbər olaraq işə xidmət və hissə əlavə etmək istəyirəm.
 - Hissə anbardan FIFO ilə çıxır, sətrin maya dəyəri saxlanılır (R1, R2).

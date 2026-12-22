@@ -39,6 +39,18 @@ def create_order(customer, mechanic=None, complaint=""):
 
 
 @transaction.atomic
+def update_order(order_id, **fields):
+    """Change the mechanic or complaint. R4 is checked under the row lock, and only the
+    given columns are written, so a parallel "complete" is never overwritten."""
+    order = _lock(order_id)
+    rules.check_editable(order.status)
+    for field, value in fields.items():
+        setattr(order, field, value)
+    order.save(update_fields=list(fields))
+    return order
+
+
+@transaction.atomic
 def add_service(order_id, name, price):
     order = _lock(order_id)
     rules.check_editable(order.status)

@@ -102,14 +102,14 @@ class OrderCreateSerializer(serializers.Serializer):
     mechanic = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.filter(role=User.Role.MECHANIC), required=False, allow_null=True
     )
-    complaint = serializers.CharField(required=False, allow_blank=True, default="")
+    complaint = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
 
 
 class OrderUpdateSerializer(serializers.Serializer):
     mechanic = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.filter(role=User.Role.MECHANIC), required=False, allow_null=True
     )
-    complaint = serializers.CharField(required=False, allow_blank=True)
+    complaint = serializers.CharField(max_length=500, required=False, allow_blank=True)
 
 
 class AddServiceSerializer(serializers.Serializer):

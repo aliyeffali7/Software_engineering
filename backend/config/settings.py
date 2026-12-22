@@ -113,4 +113,5 @@ SPECTACULAR_SETTINGS = {
 CORS_ALLOWED_ORIGINS = [
     o for o in os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:5173").split(",") if o
 ]
+CORS_EXPOSE_HEADERS = ["X-Total-Count"]
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { api, type Order, type PaymentBalance, type PaymentMethod, type Product } from "../api";
+import { api, type Order, type PaymentBalance, type PaymentMethod, type Product, type User } from "../api";
 import { useAuth } from "../auth";
 import { Empty, ErrorBox, PageHeader, useAction, useLoad } from "../components/ui";
 import { date, money, paymentClass, statusClass } from "../format";
@@ -12,6 +12,7 @@ export default function OrderDetailPage() {
   const isAdmin = user?.role === "ADMIN";
   const [order, loadError, reload] = useLoad(() => api.get<Order>(`/orders/${id}/`).then((r) => r.data), [id]);
   const { busy, error, run } = useAction();
+  const [editing, setEditing] = useState(false);
 
   if (loadError) return <ErrorBox message={loadError} />;
   if (!order) return <div className="page-loading">Yüklənir…</div>;
@@ -21,6 +22,10 @@ export default function OrderDetailPage() {
     const ok = await run(() => api.post(`/orders/${order.id}/${path}/`, body));
     reload();
     return ok;
+  };
+  const save = async (body: { mechanic: number | null; complaint: string }) => {
+    if (await run(() => api.patch(`/orders/${order.id}/`, body))) setEditing(false);
+    reload();
   };
   const remove = async (path: string) => {
     await run(() => api.delete(`/orders/${order.id}/${path}/`));
@@ -72,7 +77,14 @@ export default function OrderDetailPage() {
 
       <div className="grid-2">
         <section className="card">
-          <h2>Avtomobil</h2>
+          <div className="card-head">
+            <h2>Avtomobil</h2>
+            {isAdmin && open && !editing && (
+              <button className="btn-link" onClick={() => setEditing(true)}>
+                Usta / şikayəti dəyiş
+              </button>
+            )}
+          </div>
           <dl className="facts">
             <dt>Marka / model</dt>
             <dd>
@@ -82,11 +94,16 @@ export default function OrderDetailPage() {
             <dd>
               <span className="plate">{order.plate || "—"}</span>
             </dd>
-            <dt>Usta</dt>
-            <dd>{order.mechanic_name ?? "—"}</dd>
-            <dt>Şikayət</dt>
-            <dd>{order.complaint || "—"}</dd>
+            {!editing && (
+              <>
+                <dt>Usta</dt>
+                <dd>{order.mechanic_name ?? "—"}</dd>
+                <dt>Şikayət</dt>
+                <dd>{order.complaint || "—"}</dd>
+              </>
+            )}
           </dl>
+          {editing && open && <EditOrderForm order={order} busy={busy} onSave={save} onCancel={() => setEditing(false)} />}
         </section>
         <Totals order={order} isAdmin={isAdmin} onDiscount={(d) => act("discount", { discount: d })} busy={busy} />
       </div>
@@ -167,6 +184,59 @@ export default function OrderDetailPage() {
         )}
       </section>
     </>
+  );
+}
+
+/** US-5. Admin assigns or changes the mechanic and the complaint while the order is open (R4). */
+function EditOrderForm({
+  order,
+  busy,
+  onSave,
+  onCancel,
+}: {
+  order: Order;
+  busy: boolean;
+  onSave: (body: { mechanic: number | null; complaint: string }) => void;
+  onCancel: () => void;
+}) {
+  const [mechanics, error] = useLoad(() => api.get<User[]>("/auth/mechanics/").then((r) => r.data));
+  const [mechanic, setMechanic] = useState(String(order.mechanic ?? ""));
+  const [complaint, setComplaint] = useState(order.complaint);
+
+  if (error) return <ErrorBox message={error} />;
+  if (!mechanics) return <p className="muted">Yüklənir…</p>;
+  return (
+    <form
+      className="stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave({ mechanic: mechanic ? Number(mechanic) : null, complaint });
+      }}
+    >
+      <label>
+        Usta
+        <select value={mechanic} onChange={(e) => setMechanic(e.target.value)}>
+          <option value="">Təyin edilməyib</option>
+          {mechanics.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.full_name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Şikayət
+        <input maxLength={500} value={complaint} onChange={(e) => setComplaint(e.target.value)} />
+      </label>
+      <div className="row gap">
+        <button className="btn btn-primary" disabled={busy}>
+          Yadda saxla
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={onCancel}>
+          İmtina
+        </button>
+      </div>
+    </form>
   );
 }
 

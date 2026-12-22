@@ -18,6 +18,13 @@ from .serializers import (
     OrderUpdateSerializer,
 )
 
+PAGE_SIZE = 50
+
+
+def page_param(request):
+    raw = request.query_params.get("page", "1")
+    return max(1, int(raw)) if raw.isdecimal() else 1
+
 
 def visible_orders(user):
     """R8. A mechanic's queryset holds only orders assigned to them."""
@@ -41,6 +48,8 @@ def order_response(user, order_id, http_status=status.HTTP_200_OK):
 
 
 class OrderListCreateView(APIView):
+    """GET answers one page (?page=1, 50 orders); X-Total-Count holds the full count."""
+
     def get(self, request):
         qs = visible_orders(request.user)
         st = request.query_params.get("status")
@@ -49,11 +58,18 @@ class OrderListCreateView(APIView):
         q = request.query_params.get("q", "").strip()
         if q:
             match = Q(plate__icontains=q) | Q(customer__full_name__icontains=q)
-            if q.isdigit():
+            if q.isdecimal():
                 match |= Q(pk=int(q))
             qs = qs.filter(match)
-        data = OrderListSerializer(qs[:200], many=True).data
-        return Response(data if request.user.is_admin else rules.hide_costs(data))
+        total = qs.count()
+        # No page past the end, so a huge ?page= cannot overflow the SQL OFFSET.
+        start = min((page_param(request) - 1) * PAGE_SIZE, total)
+        page = qs.order_by("-created_at", "-pk")[start : start + PAGE_SIZE]
+        data = OrderListSerializer(page, many=True).data
+        return Response(
+            data if request.user.is_admin else rules.hide_costs(data),
+            headers={"X-Total-Count": str(total)},
+        )
 
     def post(self, request):
         if not request.user.is_admin:
@@ -71,13 +87,10 @@ class OrderDetailView(APIView):
     def patch(self, request, pk):
         if not request.user.is_admin:
             return Response({"detail": "Yalnız rəhbər dəyişə bilər."}, status=403)
-        order = get_order_for(request.user, pk)
-        rules.check_editable(order.status)
+        get_order_for(request.user, pk)
         data = OrderUpdateSerializer(data=request.data, partial=True)
         data.is_valid(raise_exception=True)
-        for field, value in data.validated_data.items():
-            setattr(order, field, value)
-        order.save()
+        services.update_order(pk, **data.validated_data)
         return order_response(request.user, pk)
 
 
