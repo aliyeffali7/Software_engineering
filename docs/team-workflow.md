@@ -56,3 +56,5 @@ Hər üzv öz hissəsinin kodunu, testlərini və sənədini yazıb və müdafi�
 - `frontend`: sifarişin çap variantı (PDF).
 - `reports`: hesabatı Excel (CSV) faylı kimi yükləmək.
 - `payments`: ödənişi geri qaytarma (refund) — yalnız admin, səbəb yazılmaqla.
+
+Hər üzvün müdafiəyə hazırlıq vərəqi (faylları, qaydaları, testləri, gözlənilən suallar): [`docs/bolmeler/`](bolmeler/).
